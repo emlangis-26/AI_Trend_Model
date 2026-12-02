@@ -13,7 +13,8 @@ const SUB_LABELS = {
   it_services: "IT services",
   semis_equipment: "Semiconductor equipment",
 };
-const DEFAULT_STATE = { view: "H", grouping: "industry_group", window: "126", scen: "raw", hs: "separate", pg: "" };
+const DEFAULT_STATE = { view: "H", grouping: "industry_group", window: "126", scen: "raw", hs: "separate", pg: "", rg: "" };
+const REPO_URL = "https://github.com/emlangis-26/AI_Trend_Model";
 const VALID = { view: ["H", "S", "C"], grouping: ["sector", "industry_group", "sub_industry"], window: ["60", "126", "252"],
                 scen: ["raw", "net"], hs: ["separate", "joint"] };
 
@@ -50,6 +51,8 @@ function readHash() {
   }
   const pg = p.get("pg");
   if (pg && pg.startsWith("IG:")) state.pg = pg;     // checked against the data when charted
+  const rg = p.get("rg");
+  if (rg && /^((IG|SEC|SUB):[^|]+)(\|(IG|SEC|SUB):[^|]+){0,2}$|^none$/.test(rg)) state.rg = rg;
 }
 function writeHash() {
   const p = new URLSearchParams(state);
@@ -84,6 +87,7 @@ function setState(key, value) {
   if (state[key] === value) return;
   state[key] = value;
   if (key === "view") state.pg = "";                 // each basket picks its own default placebo group
+  if (key === "grouping") state.rg = "";             // rolling picks belong to one grouping level
   syncControls();
   writeHash();
   renderAll();
@@ -96,6 +100,7 @@ function renderHeader() {
   $$('[data-bind="period"]').forEach((el) => (el.textContent = `Analysis period ${a0} to ${a1}`));
   $('[data-bind="headline"]').textContent = m.headline_sentence;
   $$('[data-bind="frozen"]').forEach((el) => (el.textContent = m.generated_utc.slice(0, 10)));
+  $$('[data-bind="repo"]').forEach((el) => (el.href = REPO_URL));
   $("#tiles").innerHTML = ["H", "S", "C"].map((v) => {
     const s = DATA.robustness_summary[v];
     const robust = s.survive_drop_days_and_earnings.length;
@@ -158,19 +163,19 @@ const SLOTS = {
       groups.map((g) => { const b = series[g].beta; const pos = b.filter((x) => x > 0).length / b.length; return [esc(label(g)), num(fmt(b[0])), num(fmt(b[n - 1]), signClass(b[n - 1])), num(Math.round(pos * 100) + "%")]; }));
   },
   stability(el) {
-    const S = DATA.rolling.series[state.view];
-    const pre = PREFIX[state.grouping];
-    const groups = Object.keys(S["60"]).filter((g) => g.startsWith(pre));
-    const last = (w, g) => S[w][g].beta[S[w][g].beta.length - 1];
-    el.innerHTML = note("Latest window ending on the last analysis day") + table(
-      ["Group", "60d", "126d", "252d (= full period)"],
-      groups.map((g) => [esc(label(g)), ...["60", "126", "252"].map((w) => num(fmt(last(w, g)), signClass(last(w, g))))]));
+    const rows = stabilityRows(state).slice().reverse();
+    const agree = (x) => Math.round(x * 100) + "%";
+    el.innerHTML = note("Median AI beta across all windows of each length; in brackets, share of windows with the same sign as the full period") + table(
+      ["Group", "60d", "126d", "252d", "Full period"],
+      rows.map(({ r, w }) => [esc(label(r.group)),
+        ...["60", "126", "252"].map((k) => num(`${fmt(w[k].med)} (${agree(w[k].agree)})`, signClass(w[k].med))),
+        num(fmt(r.beta), signClass(r.beta))]));
   },
   rates(el) {
     const rows = rowsFor(state.view, state.grouping);
-    el.innerHTML = note("Rate beta: group excess return per 1 percentage-point daily rise in the 10-year yield") + table(
-      ["Group", "AI beta", "Rate beta"],
-      rows.map((r) => [esc(label(r.group)), num(fmt(r.beta), signClass(r.beta)), num(fmt(r.rate_beta, 3), signClass(r.rate_beta))]));
+    el.innerHTML = note("Rate sensitivity: group excess return per 10 basis-point daily rise in the 10-year yield") + table(
+      ["Group", "AI beta", "Rate sensitivity, % per 10 bp"],
+      rows.map((r) => [esc(label(r.group)), num(fmt(r.beta), signClass(r.beta)), num(fmt(r.rate_beta * 10, 2), signClass(r.rate_beta))]));
   },
   robustness(el) {
     const v = state.view;

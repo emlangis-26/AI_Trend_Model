@@ -58,7 +58,49 @@ const SHORT = {
   "Automobiles & Components": "Autos",
   "Consumer Durables & Apparel": "Consumer Durables",
   "Telecommunication Services": "Telecom",
+  "Communication Services": "Comm. Services",
+  "Consumer Discretionary": "Cons. Discretionary",
+  "Information Technology": "Info Tech",
+  "Utilities: independent power producers": "Power producers",
+  "Utilities: regulated": "Regulated utilities",
 };
+
+/* Scatter label positions: beside the point, away from x = 0; for two points close
+   together, the upper label goes above and the lower one below so they don't collide. */
+function labelPositions(xs, ys, texts, plotW = 860, plotH = 330) {
+  // Greedy: in pixel space (approximate plot size), try right/left/above/below each point and
+  // take the first box that doesn't overlap a label or point already placed.
+  const xr = Math.max(...xs) - Math.min(...xs) || 1, yr = Math.max(...ys) - Math.min(...ys) || 1;
+  const px = xs.map((x) => ((x - Math.min(...xs)) / xr) * plotW), py = ys.map((y) => ((Math.max(...ys) - y) / yr) * plotH);
+  const boxes = px.map((x, i) => [x - 6, py[i] - 6, x + 6, py[i] + 6]);      // the markers themselves
+  const overlaps = (b) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const pos = new Array(xs.length);
+  const order = xs.map((_, i) => i).sort((a, b) => py[a] - py[b]);
+  for (const i of order) {
+    const w = (texts[i] || "").length * 6.2 + 6, h = 14, x = px[i], y = py[i];
+    const cands = [
+      [x < plotW * 0.7 ? "middle right" : "middle left", x < plotW * 0.7 ? [x + 8, y - h / 2, x + 8 + w, y + h / 2] : [x - 8 - w, y - h / 2, x - 8, y + h / 2]],
+      [x < plotW * 0.7 ? "middle left" : "middle right", x < plotW * 0.7 ? [x - 8 - w, y - h / 2, x - 8, y + h / 2] : [x + 8, y - h / 2, x + 8 + w, y + h / 2]],
+      ["top center", [x - w / 2, y - 8 - h, x + w / 2, y - 8]],
+      ["bottom center", [x - w / 2, y + 8, x + w / 2, y + 8 + h]],
+    ];
+    const pick = cands.find(([, b]) => !overlaps(b)) || cands[0];
+    pos[i] = pick[0];
+    boxes.push(pick[1]);
+  }
+  return pos;
+}
+
+/* Spread end-of-line labels so none sit closer than minGap (in y units). */
+function spreadLabels(ys, minGap) {
+  const order = ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
+  const out = ys.slice();
+  for (let k = 1; k < order.length; k++) {
+    const prev = out[order[k - 1][1]], i = order[k][1];
+    if (out[i] - prev < minGap) out[i] = prev + minGap;
+  }
+  return out;
+}
 const shortLabel = (g) => SHORT[label(g)] || label(g);
 
 function groupLabel(r, maxLen = 44) {
@@ -232,14 +274,22 @@ function chartHS(el, st) {
     sigH: !!H[g].significant, sigS: !!S[g].significant,
   }));
   const hi = pts.filter((p) => p.sigH || p.sigS), lo = pts.filter((p) => !(p.sigH || p.sigS));
+  const tested = st.grouping === "industry_group", fewPoints = lo.length <= 12;
+  const labelled = pts.filter((p) => fewPoints || p.sigH || p.sigS);
+  const posOf = Object.fromEntries(labelPositions(labelled.map((p) => p.x), labelled.map((p) => p.y),
+    labelled.map((p) => shortLabel(p.g)), 860, 360).map((ps, i) => [labelled[i].g, ps]));
   const hover = "<b>%{customdata[0]}</b><br>Hyperscaler beta %{x:+.2f}<br>Semis beta %{y:+.2f}<br>%{customdata[1]}<extra></extra>";
-  const cd = (p) => [label(p.g), p.sigH && p.sigS ? "Significant in both views" : p.sigH ? "Significant in the hyperscaler view" : p.sigS ? "Significant in the semis view" : "Not significant in either view"];
+  const cd = (p) => [label(p.g), !tested ? "Significance is tested at the industry-group level" :
+    p.sigH && p.sigS ? "Significant in both views" : p.sigH ? "Significant in the hyperscaler view" : p.sigS ? "Significant in the semis view" : "Not significant in either view"];
   const div = plotDiv(el);
   Plotly.newPlot(div, [
-    { type: "scatter", mode: "markers", x: lo.map((p) => p.x), y: lo.map((p) => p.y), customdata: lo.map(cd), hovertemplate: hover,
-      name: "Not significant in either view", marker: { size: 10, color: "rgba(0,0,0,0)", line: { color: t.text2, width: 1.5 } } },
+    { type: "scatter", mode: fewPoints ? "markers+text" : "markers", x: lo.map((p) => p.x), y: lo.map((p) => p.y), customdata: lo.map(cd), hovertemplate: hover,
+      text: lo.map((p) => esc(shortLabel(p.g))), textposition: lo.map((p) => posOf[p.g]),
+      textfont: { size: 11, color: t.text2 }, cliponaxis: false,
+      name: tested ? "Not significant in either view" : "Not tested at this level (tests run on industry groups)",
+      marker: { size: 10, color: "rgba(0,0,0,0)", line: { color: t.text2, width: 1.5 } } },
     { type: "scatter", mode: "markers+text", x: hi.map((p) => p.x), y: hi.map((p) => p.y), customdata: hi.map(cd), hovertemplate: hover,
-      text: hi.map((p) => esc(shortLabel(p.g))), textposition: hi.map((p) => (p.x > 0 ? "middle left" : "middle right")),
+      text: hi.map((p) => esc(shortLabel(p.g))), textposition: hi.map((p) => posOf[p.g]),
       textfont: { size: 11, color: t.text }, cliponaxis: false,
       name: "Significant in the hyperscaler or semis view", marker: { size: 11, color: t.s1, line: { color: t.surface, width: 2 } } },
   ], baseLayout(t, {
@@ -250,4 +300,140 @@ function chartHS(el, st) {
   el.insertAdjacentHTML("beforeend", `<p class="chart-key">Top right: moves with both spenders and suppliers. Bottom left: moves against both. ${mode === "joint" ? "Joint model: both factors in one regression, with both baskets removed from the market control and the groups." : "Separate models: each factor estimated on its own."}</p>`);
 }
 
-const CHARTS = { ranked: chartRanked, placebo: chartPlacebo, scenario: chartScenario, hs: chartHS };
+/* ---------------------------------------------------------------- 5. rolling lines */
+function rollingDefaults(st) {
+  const rows = rowsFor(st.view, st.grouping);
+  const sig = rows.filter((r) => r.significant).sort((a, b) => Math.abs(b.beta) - Math.abs(a.beta));
+  const rest = rows.filter((r) => !r.significant && !r.flagged).sort((a, b) => Math.abs(b.beta) - Math.abs(a.beta));
+  return [...sig, ...rest].slice(0, 3).map((r) => r.group);
+}
+function chartRolling(el, st) {
+  const t = theme();
+  const series = DATA.rolling.series[st.view][st.window];
+  const pre = PREFIX[st.grouping];
+  const all = Object.keys(series).filter((g) => g.startsWith(pre)).sort((a, b) => label(a).localeCompare(label(b)));
+  let picked = (st.rg ? st.rg.split("|") : []).filter((g) => all.includes(g));
+  if (!picked.length) picked = rollingDefaults(st);
+
+  const sel = (i) => `<label>Line ${i + 1} <select data-rg="${i}"><option value="">(none)</option>${all.map((g) =>
+    `<option value="${esc(g)}"${picked[i] === g ? " selected" : ""}>${esc(label(g))}</option>`).join("")}</select></label>`;
+  el.insertAdjacentHTML("beforeend", `<div class="chart-controls">${[0, 1, 2].map(sel).join("")}</div>`);
+  $$("select[data-rg]", el).forEach((s) => s.addEventListener("change", () => {
+    const v = $$("select[data-rg]", el).map((x) => x.value).filter(Boolean);
+    setState("rg", [...new Set(v)].join("|") || "none");
+  }));
+  if (st.rg === "none") picked = [];
+
+  const dates = DATA.rolling.dates;
+  const colors = [t.s1, t.s2, t.s3];
+  const traces = [], annotations = [];
+  picked.forEach((g, i) => {
+    const b = series[g].beta, se = series[g].se;
+    const up = b.map((v, j) => v + 1.96 * se[j]), lo = b.map((v, j) => v - 1.96 * se[j]);
+    traces.push({ type: "scatter", mode: "lines", x: [...dates, ...dates.slice().reverse()], y: [...up, ...lo.slice().reverse()],
+      fill: "toself", fillcolor: rgba(colors[i], 0.13), line: { width: 0 }, hoverinfo: "skip", showlegend: false });
+    traces.push({ type: "scatter", mode: "lines", x: dates, y: b, name: label(g), line: { color: colors[i], width: 2 },
+      customdata: b.map((_, j) => [fmt(lo[j]), fmt(up[j])]),
+      hovertemplate: `${esc(shortLabel(g))}: %{y:+.2f} (%{customdata[0]} to %{customdata[1]})<extra></extra>` });
+    annotations.push({ x: dates[dates.length - 1], y: b[b.length - 1], xanchor: "left", xshift: 6, text: esc(shortLabel(g)),
+      showarrow: false, font: { size: 11, color: t.text } });
+  });
+  // keep end labels apart: minimum gap of 7% of the plotted range
+  const allY = traces.filter((tr) => tr.fill).flatMap((tr) => tr.y);
+  const gap = allY.length ? (Math.max(...allY) - Math.min(...allY)) * 0.07 : 0;
+  spreadLabels(annotations.map((a) => a.y), gap).forEach((y, i) => (annotations[i].y = y));
+  const div = plotDiv(el);
+  Plotly.newPlot(div, traces, baseLayout(t, {
+    height: 380, hovermode: "x unified", margin: { l: 10, r: 150, t: 36, b: 40 },
+    xaxis: AXIS(t, { type: "date", range: [dates[0], dates[dates.length - 1]], showspikes: true, spikemode: "across", spikecolor: t.text2, spikethickness: 1, spikedash: "solid" }),
+    yaxis: AXIS(t, { title: { text: `AI beta, ${st.window}-day window` }, zeroline: true }),
+    annotations,
+  }), CONFIG);
+  const n = DATA.rolling.dates.length;
+  el.insertAdjacentHTML("beforeend", `<p class="chart-key">Each point is the AI beta estimated over the ${st.window} trading days ending that date (${n} window end dates); shaded: 95% interval. Neighboring windows share most of their days, so the lines are smooth by construction and are not independent evidence. ${st.window === "60" ? "60-day estimates are descriptive only." : ""}</p>`);
+}
+
+/* ---------------------------------------------------------------- 6. stability across windows */
+function median(a) { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function stabilityRows(st) {
+  const S = DATA.rolling.series[st.view];
+  return rowsFor(st.view, st.grouping).map((r) => {
+    const w = {};
+    for (const k of ["60", "126", "252"]) {
+      const b = S[k][r.group].beta;
+      w[k] = { med: median(b), agree: b.filter((v) => Math.sign(v) === Math.sign(r.beta)).length / b.length,
+               p10: b.slice().sort((x, y) => x - y)[Math.floor(b.length * 0.1)], p90: b.slice().sort((x, y) => x - y)[Math.floor(b.length * 0.9)] };
+    }
+    return { r, w };
+  }).sort((a, b) => a.r.beta - b.r.beta);
+}
+function chartStability(el, st) {
+  const t = theme();
+  const rows = stabilityRows(st);
+  const cols = ["60", "126", "252", "full"];
+  const colText = ["60-day windows (median)", "126-day windows (median)", "252-day windows (median)", "Full period"];
+  const z = rows.map(({ r, w }) => [w["60"].med, w["126"].med, w["252"].med, r.beta]);
+  const custom = rows.map(({ r, w }) => [...["60", "126", "252"].map((k) => [label(r.group),
+    `${k}-day windows: median ${fmt(w[k].med)}, 10th–90th pct ${fmt(w[k].p10)} to ${fmt(w[k].p90)}`,
+    `Same sign as full period in ${Math.round(w[k].agree * 100)}% of windows`]),
+    [label(r.group), `Full period: ${fmt(r.beta)}`, r.significant ? "Significant" : r.flagged ? "Flagged" : "Not significant"]]);
+  const zmax = Math.max(0.1, ...z.flat().map(Math.abs));
+  const div = plotDiv(el);
+  Plotly.newPlot(div, [{
+    type: "heatmap", x: cols, y: rows.map(({ r }) => r.group), z, customdata: custom, xgap: 2, ygap: 2,
+    zmid: 0, zmin: -zmax, zmax, colorscale: [[0, t.neg], [0.5, t.neutral], [1, t.pos]],
+    colorbar: { title: { text: "AI beta", font: { color: t.text2, size: 11 } }, thickness: 10, len: 0.8, tickfont: { color: t.text2, size: 10 }, outlinewidth: 0 },
+    hovertemplate: "<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]}<extra></extra>", name: "",
+  }], baseLayout(t, {
+    showlegend: false, height: Math.max(280, rows.length * 24 + 110), margin: { l: 10, r: 10, t: 10, b: 60 },
+    xaxis: AXIS(t, { type: "category", tickmode: "array", tickvals: cols, ticktext: colText, side: "bottom", gridcolor: "rgba(0,0,0,0)", fixedrange: true }),
+    yaxis: AXIS(t, { tickmode: "array", tickvals: rows.map(({ r }) => r.group),
+      ticktext: rows.map(({ r }) => (r.significant ? `<b>${esc(groupLabel(r, 40))}</b>` : esc(groupLabel(r, 40)))),
+      gridcolor: "rgba(0,0,0,0)", fixedrange: true, tickfont: { color: t.text, size: 11 } }),
+  }), CONFIG);
+  el.insertAdjacentHTML("beforeend", `<p class="chart-key">Each column is the median AI beta across all windows of that length ending in the analysis period; the last column is the full-period estimate. A row that keeps its color across columns is stable; one that fades or flips depends on the window. Bold: significant. Hover for the 10th–90th percentile range and how often each window length agrees in sign with the full period.</p>`);
+}
+
+/* ---------------------------------------------------------------- 7. AI beta vs rate sensitivity */
+function pearson(x, y) {
+  const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n;
+  let sxy = 0, sx = 0, sy = 0;
+  for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sx += (x[i] - mx) ** 2; sy += (y[i] - my) ** 2; }
+  return sxy / Math.sqrt(sx * sy);
+}
+function chartRates(el, st) {
+  const t = theme();
+  const rows = rowsFor(st.view, st.grouping);
+  const per10bp = (r) => r.rate_beta * 10;     // % return per 10 bp rise: beta per 1pp x 0.1 x 100
+  const tested = st.grouping === "industry_group";
+  const sig = rows.filter((r) => r.significant), rest = rows.filter((r) => !r.significant);
+  const hover = "<b>%{customdata[0]}</b><br>Rate sensitivity %{x:+.2f}% per 10 bp rise<br>AI beta %{y:+.2f}<br>%{customdata[1]}<extra></extra>";
+  const cd = (r) => [label(r.group), !tested ? "Significance is tested at the industry-group level" : r.significant ? "Significant" : r.flagged ? "Flagged" : "Not significant"];
+  const fewPoints = rest.length <= 12;     // label every point when there are few (sectors, drill-downs)
+  const labelled = rows.filter((r) => fewPoints || r.significant);
+  const posOf = Object.fromEntries(labelPositions(labelled.map(per10bp), labelled.map((r) => r.beta),
+    labelled.map((r) => shortLabel(r.group)), 860, 330).map((ps, i) => [labelled[i].group, ps]));
+  const rho = pearson(rows.map(per10bp), rows.map((r) => r.beta));
+  const div = plotDiv(el);
+  Plotly.newPlot(div, [
+    { type: "scatter", mode: fewPoints ? "markers+text" : "markers", x: rest.map(per10bp), y: rest.map((r) => r.beta), customdata: rest.map(cd), hovertemplate: hover,
+      text: rest.map((r) => esc(shortLabel(r.group))), textposition: rest.map((r) => posOf[r.group]),
+      textfont: { size: 11, color: t.text2 }, cliponaxis: false,
+      name: tested ? "Not significant" : "Not tested at this level (tests run on industry groups)",
+      marker: { size: 10, color: "rgba(0,0,0,0)", line: { color: t.text2, width: 1.5 } } },
+    { type: "scatter", mode: "markers+text", x: sig.map(per10bp), y: sig.map((r) => r.beta), customdata: sig.map(cd), hovertemplate: hover,
+      text: sig.map((r) => esc(shortLabel(r.group))), textposition: sig.map((r) => posOf[r.group]),
+      textfont: { size: 11, color: t.text }, cliponaxis: false,
+      name: "Significant", marker: { size: 11, color: t.s1, line: { color: t.surface, width: 2 } } },
+  ], baseLayout(t, {
+    height: 420, margin: { l: 10, r: 20, t: 36, b: 50 },
+    xaxis: AXIS(t, { title: { text: "Rate sensitivity: % return per 10 bp rise in the 10-year yield" }, zeroline: true }),
+    yaxis: AXIS(t, { title: { text: `AI beta (${viewName(st.view)})` }, zeroline: true }),
+    annotations: [{ xref: "paper", yref: "paper", x: 1, y: 1, xanchor: "right", yanchor: "top", showarrow: false,
+      text: `Correlation across groups: ${rho >= 0 ? "+" : "−"}${Math.abs(rho).toFixed(2)}`, font: { size: 12, color: t.text2 } }],
+  }), CONFIG);
+  el.insertAdjacentHTML("beforeend", `<p class="chart-key">Rate sensitivity is partial: the group's response to yield moves holding the market and style factors fixed. Both numbers come from the same regression. The AI factor has rate moves removed, so an AI beta is never a rate effect inside one group. This chart asks a different question: are the groups most exposed to AI also the most rate-sensitive? A strong correlation across groups would mean yes; a weak one means AI exposure and rate exposure are spread across different parts of the market.</p>`);
+}
+
+const CHARTS = { ranked: chartRanked, placebo: chartPlacebo, scenario: chartScenario, hs: chartHS,
+                 rolling: chartRolling, stability: chartStability, rates: chartRates };

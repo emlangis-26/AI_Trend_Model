@@ -30,6 +30,12 @@ def test_site_data_is_the_frozen_file():
     assert hashlib.sha256((SITE / "data" / "site_data.json").read_bytes()).hexdigest() == frozen
 
 
+def test_repo_link_is_real():
+    html = (SITE / "index.html").read_text()
+    assert 'href="https://github.com/"' not in html
+    assert "github.com/emlangis-26/AI_Trend_Model" in html
+
+
 def test_index_references_exist():
     html = (SITE / "index.html").read_text()
     for ref in re.findall(r'(?:href|src)="(assets/[^"]+)"', html):
@@ -54,12 +60,13 @@ def dom(url: str) -> str:
     return out.stdout
 
 
-CHARTED = ["ranked", "placebo", "scenario", "hs"]          # Day 10; the rest are still table previews
+CHARTED = ["ranked", "placebo", "scenario", "hs", "rolling", "stability", "rates"]   # all seven charts (Days 10-11)
 
 
 @pytest.mark.skipif(CHROME is None, reason="Chrome not installed")
-@pytest.mark.parametrize("view,grouping,extra", [("H", "industry_group", ""), ("S", "sector", "&scen=net&hs=joint"),
-                                                 ("C", "sub_industry", "&pg=IG:Insurance")])
+@pytest.mark.parametrize("view,grouping,extra", [("H", "industry_group", ""), ("S", "sector", "&scen=net&hs=joint&window=60"),
+                                                 ("C", "sub_industry", "&pg=IG:Insurance&window=252"),
+                                                 ("H", "industry_group", "&rg=IG:Banks|IG:Utilities"), ("S", "industry_group", "&rg=none")])
 def test_charts_render_with_table_views(server, view, grouping, extra):
     d = dom(f"{server}#view={view}&grouping={grouping}&window=126{extra}")
     assert 'data-ready="true"' in d and "Could not" not in d
