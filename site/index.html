@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="assets/style.css">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8" defer></script>
   <script src="assets/charts.js" defer></script>
+  <script src="assets/notes.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
@@ -18,8 +19,22 @@
       <p class="eyebrow">S&amp;P 500 factor study · <span data-bind="period">loading…</span></p>
       <h1>Who moves with AI?</h1>
       <p class="lede">Which parts of the market move with the companies spending on AI (hyperscalers) and the companies supplying it (chip makers), once market, style and interest-rate effects are removed, and is that link specific to AI?</p>
+      <p class="answer"><strong>Short answer:</strong> outside the hardware supply chain, little moves with AI specifically. The clearest and most robust pattern runs the other way: defensive groups such as insurance, staples retail and pharma move <em>against</em> AI stocks. The hyperscalers' own links to other groups are thin and don't survive robustness checks.</p>
+      <p class="headline-label">Pre-registered headline (hyperscaler basket, fixed before results)</p>
       <blockquote class="headline" data-bind="headline">Loading results…</blockquote>
       <div class="tiles" id="tiles" aria-live="polite"></div>
+
+      <section class="findings" aria-labelledby="findings-h">
+        <h2 id="findings-h">Key findings</h2>
+        <ol>
+          <li><strong>The hyperscaler links are thin and fragile.</strong> Two of 22 industry groups pass both tests: Autos (beta +0.47, 92% Tesla) and Tech Hardware (+0.13, 65% Apple). Neither survives dropping the five biggest AI days, which carry 19% of the factor's variance. One of them is the day after Alphabet's July 2026 earnings, when Tesla also fell 14.5% on its own report.</li>
+          <li><strong>Financial and defensive groups move against AI, and that holds up.</strong> Against the semis basket, Insurance (−0.15), Banks (−0.12) and Commercial &amp; Professional Services (−0.07) are significant and survive dropping the biggest days and earnings days. Against the combined basket, Staples Retail (−0.33), Pharma &amp; Biotech (−0.32), Insurance (−0.30) and Commercial Services (−0.16) are significant. Those four also pass the stricter Benjamini-Yekutieli correction and were already significant in the prior year, so the pattern isn't new.</li>
+          <li><strong>Tech Hardware is the one positive link in all three baskets</strong> (beta +0.11 to +0.20). It is 65% Apple but also holds the AI server and networking makers.</li>
+          <li><strong>Spenders and suppliers came apart.</strong> Daily returns of the hyperscaler and semis baskets correlated 0.70 in the prior year and 0.33 in the analysis year; after market, style and rate effects, −0.03. The combined basket's moves are mostly the chip makers'.</li>
+          <li><strong>Much apparent AI exposure is generic.</strong> Eight groups pass the false-discovery-rate test against the hyperscaler factor, but six of them load just as much on random non-AI baskets with a similar style. Semiconductors' −0.27 on the hyperscaler factor is a market-control effect: it sits at the 33rd placebo percentile and becomes +0.08 in the joint model.</li>
+          <li><strong>AI exposure is not a disguised rate bet.</strong> Across industry groups, AI beta and sensitivity to the 10-year yield are only weakly related (correlations −0.07 to −0.22).</li>
+        </ol>
+      </section>
     </div>
   </header>
 

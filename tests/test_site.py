@@ -30,6 +30,27 @@ def test_site_data_is_the_frozen_file():
     assert hashlib.sha256((SITE / "data" / "site_data.json").read_bytes()).hexdigest() == frozen
 
 
+def test_findings_numbers_match_frozen_data():
+    """Spot-check that the figures quoted in the page text match the frozen results."""
+    s = json.loads((SITE / "data" / "site_data.json").read_text())
+    ig = {v: {r["name"]: r for r in s["full"][v] if r["level"] == "industry_group"} for v in "HSC"}
+    html = (SITE / "index.html").read_text() + (SITE / "assets" / "notes.js").read_text()
+    checks = [
+        (ig["H"]["Automobiles & Components"]["beta"], "+0.47"),
+        (ig["H"]["Technology Hardware & Equipment"]["beta"], "+0.13"),
+        (ig["S"]["Insurance"]["beta"], "−0.15"),
+        (ig["S"]["Banks"]["beta"], "−0.12"),
+        (ig["C"]["Consumer Staples Distribution & Retail"]["beta"], "−0.33"),
+        (ig["C"]["Pharmaceuticals, Biotechnology & Life Sciences"]["beta"], "−0.32"),
+        (ig["C"]["Insurance"]["beta"], "−0.30"),
+        (ig["C"]["Technology Hardware & Equipment"]["beta"], "+0.20"),
+    ]
+    for value, text in checks:
+        assert f"{value:+.2f}".replace("-", "−") == text, (value, text)
+        assert text in html, text
+    assert sum(r["significant"] for r in ig["H"].values() if r.get("significant")) == 2
+
+
 def test_repo_link_is_real():
     html = (SITE / "index.html").read_text()
     assert 'href="https://github.com/"' not in html

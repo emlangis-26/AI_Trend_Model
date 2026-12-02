@@ -212,6 +212,15 @@ function renderAll() {
     try {
       if (plotly) $$(".plot", el).forEach((d) => Plotly.purge(d));
       el.innerHTML = "";
+      const text = typeof noteFor === "function" ? noteFor(slot, state.view) : "";
+      if (text) {
+        // the level a note's figures come from; the placebo chart is always industry groups
+        const level = slot === "scenario" ? "sector" : "industry_group";
+        const off = slot !== "placebo" && state.grouping !== level
+          ? ` <span class="takeaway-level">These figures are at the ${level === "sector" ? "sector" : "industry-group"} level; set Grouping to ${level === "sector" ? "Sectors" : "Industry groups"} to match.</span>`
+          : "";
+        el.insertAdjacentHTML("beforeend", `<div class="takeaway"><span class="takeaway-label">What it shows</span> ${esc(text)}${off}</div>`);
+      }
       if (plotly && CHARTS[slot]) {
         CHARTS[slot](el, state);
         // the same numbers as a table, for screen readers and anyone who wants exact values
