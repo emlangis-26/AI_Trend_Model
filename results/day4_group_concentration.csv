@@ -1,0 +1,127 @@
+factor,group,n_names,top_name,top_weight,single_stock_dominated
+H,IG:Energy,21,XOM,0.2913,False
+H,IG:Materials,24,LIN,0.1983,False
+H,IG:Capital Goods,57,CAT,0.091,False
+H,IG:Commercial & Professional Services,12,ADP,0.2074,False
+H,IG:Transportation,14,UNP,0.1966,False
+H,IG:Automobiles & Components,4,TSLA,0.9178,True
+H,IG:Consumer Durables & Apparel,11,GRMN,0.2146,False
+H,IG:Consumer Services,18,MCD,0.1663,False
+H,IG:Consumer Discretionary Distribution & Retail,13,HD,0.3107,False
+H,IG:Consumer Staples Distribution & Retail,8,WMT,0.5761,True
+H,"IG:Food, Beverage & Tobacco",18,KO,0.2724,False
+H,IG:Household & Personal Products,6,PG,0.6499,True
+H,IG:Health Care Equipment & Services,36,UNH,0.1615,False
+H,"IG:Pharmaceuticals, Biotechnology & Life Sciences",24,LLY,0.2461,False
+H,IG:Banks,13,JPM,0.4157,False
+H,IG:Financial Services,40,BRK-B,0.1569,False
+H,IG:Insurance,23,CB,0.1235,False
+H,IG:Software & Services,28,PLTR,0.1464,False
+H,IG:Technology Hardware & Equipment,27,AAPL,0.6457,True
+H,IG:Semiconductors & Semiconductor Equipment,20,NVDA,0.4466,False
+H,IG:Telecommunication Services,4,VZ,0.3513,False
+H,IG:Media & Entertainment,15,NFLX,0.3271,False
+H,IG:Utilities,31,NEE,0.1258,False
+H,IG:Equity Real Estate Investment Trusts (REITs),28,WELL,0.1545,False
+H,IG:Real Estate Management & Development,2,CBRE,0.7767,True
+H,SEC:Communication Services,19,NFLX,0.2026,False
+H,SEC:Consumer Discretionary,46,TSLA,0.3771,False
+H,SEC:Consumer Staples,32,WMT,0.2518,False
+H,SEC:Energy,21,XOM,0.2913,False
+H,SEC:Financials,76,JPM,0.1161,False
+H,SEC:Health Care,60,LLY,0.1657,False
+H,SEC:Industrials,83,CAT,0.069,False
+H,SEC:Information Technology,75,NVDA,0.2423,False
+H,SEC:Materials,24,LIN,0.1983,False
+H,SEC:Real Estate,30,WELL,0.148,False
+H,SEC:Utilities,31,NEE,0.1258,False
+H,SUB:utilities_ipp,2,NRG,0.6581,True
+H,SUB:utilities_regulated,29,NEE,0.129,False
+H,SUB:data_center_reits,2,EQIX,0.6007,True
+H,SUB:software,21,PLTR,0.1695,False
+H,SUB:it_services,7,IBM,0.5174,True
+H,SUB:semis_equipment,5,AMAT,0.3515,False
+S,IG:Energy,21,XOM,0.2913,False
+S,IG:Materials,24,LIN,0.1983,False
+S,IG:Capital Goods,57,CAT,0.091,False
+S,IG:Commercial & Professional Services,12,ADP,0.2074,False
+S,IG:Transportation,14,UNP,0.1966,False
+S,IG:Automobiles & Components,4,TSLA,0.9178,True
+S,IG:Consumer Durables & Apparel,11,GRMN,0.2146,False
+S,IG:Consumer Services,18,MCD,0.1663,False
+S,IG:Consumer Discretionary Distribution & Retail,14,AMZN,0.7425,True
+S,IG:Consumer Staples Distribution & Retail,8,WMT,0.5761,True
+S,"IG:Food, Beverage & Tobacco",18,KO,0.2724,False
+S,IG:Household & Personal Products,6,PG,0.6499,True
+S,IG:Health Care Equipment & Services,36,UNH,0.1615,False
+S,"IG:Pharmaceuticals, Biotechnology & Life Sciences",24,LLY,0.2461,False
+S,IG:Banks,13,JPM,0.4157,False
+S,IG:Financial Services,40,BRK-B,0.1569,False
+S,IG:Insurance,23,CB,0.1235,False
+S,IG:Software & Services,29,MSFT,0.5619,True
+S,IG:Technology Hardware & Equipment,27,AAPL,0.6457,True
+S,IG:Semiconductors & Semiconductor Equipment,16,INTC,0.2134,False
+S,IG:Telecommunication Services,4,VZ,0.3513,False
+S,IG:Media & Entertainment,18,GOOGL,0.3133,False
+S,IG:Utilities,31,NEE,0.1258,False
+S,IG:Equity Real Estate Investment Trusts (REITs),28,WELL,0.1545,False
+S,IG:Real Estate Management & Development,2,CBRE,0.7767,True
+S,SEC:Communication Services,22,GOOGL,0.2888,False
+S,SEC:Consumer Discretionary,47,AMZN,0.419,False
+S,SEC:Consumer Staples,32,WMT,0.2518,False
+S,SEC:Energy,21,XOM,0.2913,False
+S,SEC:Financials,76,JPM,0.1161,False
+S,SEC:Health Care,60,LLY,0.1657,False
+S,SEC:Industrials,83,CAT,0.069,False
+S,SEC:Information Technology,72,AAPL,0.2811,False
+S,SEC:Materials,24,LIN,0.1983,False
+S,SEC:Real Estate,30,WELL,0.148,False
+S,SEC:Utilities,31,NEE,0.1258,False
+S,SUB:utilities_ipp,2,NRG,0.6581,True
+S,SUB:utilities_regulated,29,NEE,0.129,False
+S,SUB:data_center_reits,2,EQIX,0.6007,True
+S,SUB:software,22,MSFT,0.5976,True
+S,SUB:it_services,7,IBM,0.5174,True
+S,SUB:semis_equipment,5,AMAT,0.3515,False
+C,IG:Energy,21,XOM,0.2913,False
+C,IG:Materials,24,LIN,0.1983,False
+C,IG:Capital Goods,57,CAT,0.091,False
+C,IG:Commercial & Professional Services,12,ADP,0.2074,False
+C,IG:Transportation,14,UNP,0.1966,False
+C,IG:Automobiles & Components,4,TSLA,0.9178,True
+C,IG:Consumer Durables & Apparel,11,GRMN,0.2146,False
+C,IG:Consumer Services,18,MCD,0.1663,False
+C,IG:Consumer Discretionary Distribution & Retail,13,HD,0.3107,False
+C,IG:Consumer Staples Distribution & Retail,8,WMT,0.5761,True
+C,"IG:Food, Beverage & Tobacco",18,KO,0.2724,False
+C,IG:Household & Personal Products,6,PG,0.6499,True
+C,IG:Health Care Equipment & Services,36,UNH,0.1615,False
+C,"IG:Pharmaceuticals, Biotechnology & Life Sciences",24,LLY,0.2461,False
+C,IG:Banks,13,JPM,0.4157,False
+C,IG:Financial Services,40,BRK-B,0.1569,False
+C,IG:Insurance,23,CB,0.1235,False
+C,IG:Software & Services,28,PLTR,0.1464,False
+C,IG:Technology Hardware & Equipment,27,AAPL,0.6457,True
+C,IG:Semiconductors & Semiconductor Equipment,16,INTC,0.2134,False
+C,IG:Telecommunication Services,4,VZ,0.3513,False
+C,IG:Media & Entertainment,15,NFLX,0.3271,False
+C,IG:Utilities,31,NEE,0.1258,False
+C,IG:Equity Real Estate Investment Trusts (REITs),28,WELL,0.1545,False
+C,IG:Real Estate Management & Development,2,CBRE,0.7767,True
+C,SEC:Communication Services,19,NFLX,0.2026,False
+C,SEC:Consumer Discretionary,46,TSLA,0.3771,False
+C,SEC:Consumer Staples,32,WMT,0.2518,False
+C,SEC:Energy,21,XOM,0.2913,False
+C,SEC:Financials,76,JPM,0.1161,False
+C,SEC:Health Care,60,LLY,0.1657,False
+C,SEC:Industrials,83,CAT,0.069,False
+C,SEC:Information Technology,71,AAPL,0.3613,False
+C,SEC:Materials,24,LIN,0.1983,False
+C,SEC:Real Estate,30,WELL,0.148,False
+C,SEC:Utilities,31,NEE,0.1258,False
+C,SUB:utilities_ipp,2,NRG,0.6581,True
+C,SUB:utilities_regulated,29,NEE,0.129,False
+C,SUB:data_center_reits,2,EQIX,0.6007,True
+C,SUB:software,21,PLTR,0.1695,False
+C,SUB:it_services,7,IBM,0.5174,True
+C,SUB:semis_equipment,5,AMAT,0.3515,False

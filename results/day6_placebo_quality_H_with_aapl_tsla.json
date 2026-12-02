@@ -1,0 +1,109 @@
+{
+  "factor": "H",
+  "pool": "with_aapl_tsla",
+  "pool_size": 150,
+  "draws": 1000,
+  "neighbors_per_name": 11,
+  "basket_weighting": "eq",
+  "distinct_baskets_available_capped_100k": 1001,
+  "unique_stocks_in_draws": 14,
+  "candidates": {
+    "MSFT": {
+      "TT": 0.84,
+      "SHW": 1.62,
+      "COST": 1.675,
+      "WMT": 1.763,
+      "TJX": 1.782,
+      "NFLX": 1.8,
+      "HD": 1.837,
+      "ISRG": 1.866,
+      "LOW": 2.16,
+      "JCI": 2.173,
+      "CMI": 2.193
+    },
+    "GOOGL": {
+      "TT": 1.344,
+      "ISRG": 1.775,
+      "SHW": 1.864,
+      "NFLX": 1.96,
+      "WMT": 1.994,
+      "HD": 2.003,
+      "COST": 2.032,
+      "LOW": 2.209,
+      "CMI": 2.216,
+      "TJX": 2.216,
+      "DASH": 2.333
+    },
+    "META": {
+      "TT": 1.737,
+      "ISRG": 1.777,
+      "CMI": 2.049,
+      "SHW": 2.153,
+      "HD": 2.265,
+      "LOW": 2.403,
+      "WMT": 2.437,
+      "AAPL": 2.465,
+      "NFLX": 2.539,
+      "COST": 2.563,
+      "DASH": 2.572
+    },
+    "AMZN": {
+      "ISRG": 1.232,
+      "CMI": 1.416,
+      "TT": 1.645,
+      "SHW": 1.66,
+      "HD": 1.735,
+      "LOW": 1.835,
+      "AAPL": 1.909,
+      "WMT": 2.058,
+      "MCO": 2.066,
+      "DASH": 2.202,
+      "COST": 2.242
+    }
+  },
+  "real_basket_loadings": {
+    "beta_MKT_ex": 1.007,
+    "beta_HML": -0.693,
+    "beta_MOM": 0.057,
+    "resid_vol": 0.222
+  },
+  "placebo_basket_loadings_mean": {
+    "beta_MKT_ex": 0.947,
+    "beta_HML": -0.109,
+    "beta_MOM": 0.015,
+    "resid_vol": 0.19
+  },
+  "mean_distance_per_name": {
+    "MSFT": 1.792,
+    "GOOGL": 1.995,
+    "META": 2.269,
+    "AMZN": 1.818
+  },
+  "mean_distance": 1.968,
+  "name_loadings": {
+    "MSFT": {
+      "beta_MKT_ex": 0.824,
+      "beta_HML": -0.536,
+      "beta_MOM": 0.177,
+      "resid_vol": 0.167
+    },
+    "GOOGL": {
+      "beta_MKT_ex": 0.88,
+      "beta_HML": -0.757,
+      "beta_MOM": 0.077,
+      "resid_vol": 0.248
+    },
+    "META": {
+      "beta_MKT_ex": 1.17,
+      "beta_HML": -0.835,
+      "beta_MOM": 0.04,
+      "resid_vol": 0.248
+    },
+    "AMZN": {
+      "beta_MKT_ex": 1.152,
+      "beta_HML": -0.642,
+      "beta_MOM": -0.065,
+      "resid_vol": 0.223
+    }
+  }
+}

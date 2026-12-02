@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who moves with AI? Sector exposure to the AI capex complex</title>
+  <meta name="description" content="Which S&P 500 industry groups move with hyperscalers and AI chip makers once market, style and rate effects are removed, tested against a style-matched placebo.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8" defer></script>
+  <script src="assets/charts.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">S&amp;P 500 factor study · <span data-bind="period">loading…</span></p>
+      <h1>Who moves with AI?</h1>
+      <p class="lede">Which parts of the market move with the companies spending on AI (hyperscalers) and the companies supplying it (chip makers), once market, style and interest-rate effects are removed, and is that link specific to AI?</p>
+      <blockquote class="headline" data-bind="headline">Loading results…</blockquote>
+      <div class="tiles" id="tiles" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <nav class="controls" aria-label="Chart controls">
+    <div class="wrap controls-row">
+      <div class="control" role="radiogroup" aria-labelledby="lbl-view">
+        <span class="control-label" id="lbl-view">AI basket</span>
+        <button type="button" role="radio" data-control="view" data-value="H">Hyperscalers</button>
+        <button type="button" role="radio" data-control="view" data-value="S">Semis</button>
+        <button type="button" role="radio" data-control="view" data-value="C">Combined</button>
+      </div>
+      <div class="control" role="radiogroup" aria-labelledby="lbl-grouping">
+        <span class="control-label" id="lbl-grouping">Grouping</span>
+        <button type="button" role="radio" data-control="grouping" data-value="sector">Sectors</button>
+        <button type="button" role="radio" data-control="grouping" data-value="industry_group">Industry groups</button>
+        <button type="button" role="radio" data-control="grouping" data-value="sub_industry">Drill-downs</button>
+      </div>
+      <div class="control" role="radiogroup" aria-labelledby="lbl-window">
+        <span class="control-label" id="lbl-window">Rolling window</span>
+        <button type="button" role="radio" data-control="window" data-value="60">60d</button>
+        <button type="button" role="radio" data-control="window" data-value="126">126d</button>
+        <button type="button" role="radio" data-control="window" data-value="252">252d</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="wrap">
+    <section class="card" id="chart-ranked" data-responds="view grouping">
+      <header>
+        <h2>1. Which groups load on the AI factor?</h2>
+        <p class="dek">AI beta by group over the full analysis period, with 95% intervals. Shaded band: what random non-AI baskets with a similar style profile produce.</p>
+      </header>
+      <div class="chart" data-slot="ranked"></div>
+    </section>
+
+    <section class="card" id="chart-placebo" data-responds="view">
+      <header>
+        <h2>2. Is it AI, or just any large-cap basket?</h2>
+        <p class="dek">Each group's AI beta against 1,000 style-matched placebo baskets. Pick a group to see where it falls.</p>
+      </header>
+      <div class="chart" data-slot="placebo"></div>
+    </section>
+
+    <section class="card" id="chart-scenario" data-responds="view grouping">
+      <header>
+        <h2>3. What happened on the biggest AI days?</h2>
+        <p class="dek">Group returns on the 10 largest up and 10 largest down days of the AI factor: raw, and net of the standard factors.</p>
+      </header>
+      <div class="chart" data-slot="scenario"></div>
+    </section>
+
+    <section class="card" id="chart-hs" data-responds="grouping">
+      <header>
+        <h2>4. Spenders or suppliers?</h2>
+        <p class="dek">Each group's loading on the hyperscaler factor against its loading on the semis factor.</p>
+      </header>
+      <div class="chart" data-slot="hs"></div>
+    </section>
+
+    <section class="card" id="chart-rolling" data-responds="view grouping window">
+      <header>
+        <h2>5. Has the link been stable?</h2>
+        <p class="dek">Rolling AI beta over the analysis year. Windows overlap, so this shows stability, not independent evidence.</p>
+      </header>
+      <div class="chart" data-slot="rolling"></div>
+    </section>
+
+    <section class="card" id="chart-stability" data-responds="view grouping">
+      <header>
+        <h2>6. Does the window length matter?</h2>
+        <p class="dek">Latest AI beta for each group across window lengths.</p>
+      </header>
+      <div class="chart" data-slot="stability"></div>
+    </section>
+
+    <section class="card" id="chart-rates" data-responds="view grouping">
+      <header>
+        <h2>7. Is AI exposure a disguised rate bet?</h2>
+        <p class="dek">Each group's AI beta against its sensitivity to daily moves in the 10-year Treasury yield.</p>
+      </header>
+      <div class="chart" data-slot="rates"></div>
+    </section>
+
+    <section class="card prose" id="robustness">
+      <h2>Robustness</h2>
+      <div data-slot="robustness"></div>
+    </section>
+
+    <section class="card prose" id="methods">
+      <h2>Method in brief</h2>
+      <ol>
+        <li><strong>Baskets.</strong> Hyperscalers (MSFT, GOOGL, META, AMZN), semis (NVDA, AVGO, AMD, MU), and the combined AI capex complex (all eight).</li>
+        <li><strong>AI factor.</strong> Each day's basket excess return, with market (S&amp;P 500 excluding the basket), size, value, profitability, investment, momentum and 10-year yield moves regressed out. What's left is the AI-specific part.</li>
+        <li><strong>Groups.</strong> Cap-weighted GICS sectors and industry groups of current S&amp;P 500 members, excluding the basket.</li>
+        <li><strong>Test.</strong> A group counts as significant only if it passes false-discovery-rate correction <em>and</em> its beta falls outside the range produced by style-matched non-AI placebo baskets.</li>
+      </ol>
+      <p>Full methodology, code and tests: <a href="https://github.com/" data-bind="repo">GitHub repository</a> and the methods notebook.</p>
+    </section>
+
+    <section class="card prose" id="caveats">
+      <h2>Caveats</h2>
+      <ul>
+        <li>Exposures come from return regressions, not company fundamentals. Correlation is not causation.</li>
+        <li>Universe is today's S&amp;P 500 members applied to the whole window (survivorship bias), with current GICS codes.</li>
+        <li>Basket selection uses hindsight; the semis basket is limited to S&amp;P 500 members (no TSMC or ASML).</li>
+        <li>Negative betas are partly an accounting identity: group loadings must roughly average to zero across the market.</li>
+        <li>Some groups are effectively one stock (Autos is 92% Tesla); their results mostly reflect that company.</li>
+        <li>Placebo baskets match market beta, momentum and volatility but not the AI baskets' growth tilt.</li>
+        <li>Rolling estimates overlap and are not independent; 60-day estimates are descriptive.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Data: Yahoo Finance (prices), Kenneth R. French Data Library (factors), FRED (10-year yield), SEC EDGAR (earnings dates). Analysis frozen <span data-bind="frozen">—</span>. Not investment advice.</p>
+  </footer>
+</body>
+</html>

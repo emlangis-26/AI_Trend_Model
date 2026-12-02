@@ -1,0 +1,82 @@
+{
+  "threshold": 0.7,
+  "baskets": {
+    "H": {
+      "var_share_analysis": {
+        "MSFT": 0.1942,
+        "GOOGL": 0.2191,
+        "META": 0.3022,
+        "AMZN": 0.2845
+      },
+      "max_name_analysis": 0.3021852727643198,
+      "var_share_pre": {
+        "MSFT": 0.1885,
+        "GOOGL": 0.2326,
+        "META": 0.2979,
+        "AMZN": 0.281
+      },
+      "max_name_pre": 0.2978959271374688,
+      "weighting": "equal"
+    },
+    "S": {
+      "var_share_analysis": {
+        "NVDA": 0.1362,
+        "AVGO": 0.1803,
+        "AMD": 0.3182,
+        "MU": 0.3653
+      },
+      "max_name_analysis": 0.3653084842462196,
+      "var_share_pre": {
+        "NVDA": 0.232,
+        "AVGO": 0.2558,
+        "AMD": 0.2267,
+        "MU": 0.2854
+      },
+      "max_name_pre": 0.2854129200307637,
+      "weighting": "equal"
+    },
+    "C": {
+      "var_share_analysis": {
+        "MSFT": 0.0512,
+        "GOOGL": 0.0642,
+        "META": 0.0792,
+        "AMZN": 0.0765,
+        "NVDA": 0.1085,
+        "AVGO": 0.1372,
+        "AMD": 0.2335,
+        "MU": 0.2497
+      },
+      "max_name_analysis": 0.2496617469245805,
+      "semis_share_analysis": 0.7288841507677587,
+      "var_share_pre": {
+        "MSFT": 0.0677,
+        "GOOGL": 0.0802,
+        "META": 0.1042,
+        "AMZN": 0.0969,
+        "NVDA": 0.155,
+        "AVGO": 0.164,
+        "AMD": 0.1523,
+        "MU": 0.1798
+      },
+      "max_name_pre": 0.17975763316486376,
+      "semis_share_pre": 0.6510406474506536,
+      "weighting": "inverse_vol"
+    }
+  },
+  "separation": {
+    "residual_corr_H_S": -0.030291014946389524,
+    "raw_corr_H_S": 0.32851601510269024,
+    "vif": {
+      "MKT_ex_C": 2.6522034020398824,
+      "SMB": 1.3971839301084352,
+      "HML": 2.025253613010563,
+      "RMW": 2.4399382354875643,
+      "CMA": 3.5367979193970833,
+      "MOM": 2.2845390841683857,
+      "d10y": 1.2186381584613144,
+      "H": 2.6963665004090105,
+      "S": 3.7655805178880764
+    },
+    "H_S_not_separable": false
+  }
+}

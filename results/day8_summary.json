@@ -1,0 +1,224 @@
+{
+  "survival_rule": "same_sign_and_bh_fdr_in_family",
+  "H": {
+    "significant": 2,
+    "survival_counts": {
+      "drop_top5_abs_ai_days": 0,
+      "exclude_earnings_days": 2,
+      "cap_weighted_basket": 2,
+      "ff_market": 0,
+      "joint_h_s": 0,
+      "fdr_by": 1,
+      "placebo_aapl_tsla_pool": 2,
+      "raw_corr_sign_agrees": 2,
+      "significant_in_prior_year": 1
+    },
+    "survive_drop_days_and_earnings": [],
+    "per_group": {
+      "Automobiles & Components": {
+        "drop_top5_abs_ai_days": false,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": false,
+        "joint_h_s": false,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": false
+      },
+      "Technology Hardware & Equipment": {
+        "drop_top5_abs_ai_days": false,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": false,
+        "joint_h_s": false,
+        "fdr_by": false,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      }
+    },
+    "dropped_top5_days": [
+      "2026-02-06",
+      "2026-06-01",
+      "2026-07-01",
+      "2026-07-15",
+      "2026-07-23"
+    ],
+    "earnings_days_excluded": 9,
+    "prior_year": {
+      "fdr_pass_in_family": 17,
+      "family_size": 22,
+      "rank_corr_with_analysis_period": 0.475
+    }
+  },
+  "S": {
+    "significant": 4,
+    "survival_counts": {
+      "drop_top5_abs_ai_days": 4,
+      "exclude_earnings_days": 4,
+      "cap_weighted_basket": 2,
+      "ff_market": 3,
+      "joint_h_s": 4,
+      "fdr_by": 3,
+      "placebo_aapl_tsla_pool": 4,
+      "raw_corr_sign_agrees": 3,
+      "significant_in_prior_year": 2
+    },
+    "survive_drop_days_and_earnings": [
+      "Technology Hardware & Equipment",
+      "Commercial & Professional Services",
+      "Banks",
+      "Insurance"
+    ],
+    "per_group": {
+      "Technology Hardware & Equipment": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": false,
+        "joint_h_s": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": false
+      },
+      "Commercial & Professional Services": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": false,
+        "ff_market": true,
+        "joint_h_s": true,
+        "fdr_by": false,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      },
+      "Banks": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": false,
+        "ff_market": true,
+        "joint_h_s": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": false,
+        "significant_in_prior_year": false
+      },
+      "Insurance": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": true,
+        "joint_h_s": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      }
+    },
+    "dropped_top5_days": [
+      "2025-10-01",
+      "2026-02-03",
+      "2026-05-08",
+      "2026-06-04",
+      "2026-06-29"
+    ],
+    "earnings_days_excluded": 15,
+    "prior_year": {
+      "fdr_pass_in_family": 14,
+      "family_size": 24,
+      "rank_corr_with_analysis_period": 0.422
+    }
+  },
+  "C": {
+    "significant": 5,
+    "survival_counts": {
+      "drop_top5_abs_ai_days": 5,
+      "exclude_earnings_days": 4,
+      "cap_weighted_basket": 5,
+      "ff_market": 4,
+      "equal_weighted_basket": 5,
+      "fdr_by": 5,
+      "placebo_aapl_tsla_pool": 5,
+      "raw_corr_sign_agrees": 5,
+      "significant_in_prior_year": 5
+    },
+    "survive_drop_days_and_earnings": [
+      "Technology Hardware & Equipment",
+      "Insurance",
+      "Pharmaceuticals, Biotechnology & Life Sciences",
+      "Consumer Staples Distribution & Retail"
+    ],
+    "per_group": {
+      "Technology Hardware & Equipment": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": false,
+        "equal_weighted_basket": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      },
+      "Commercial & Professional Services": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": false,
+        "cap_weighted_basket": true,
+        "ff_market": true,
+        "equal_weighted_basket": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      },
+      "Insurance": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": true,
+        "equal_weighted_basket": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      },
+      "Pharmaceuticals, Biotechnology & Life Sciences": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": true,
+        "equal_weighted_basket": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      },
+      "Consumer Staples Distribution & Retail": {
+        "drop_top5_abs_ai_days": true,
+        "exclude_earnings_days": true,
+        "cap_weighted_basket": true,
+        "ff_market": true,
+        "equal_weighted_basket": true,
+        "fdr_by": true,
+        "placebo_aapl_tsla_pool": true,
+        "raw_corr_sign_agrees": true,
+        "significant_in_prior_year": true
+      }
+    },
+    "dropped_top5_days": [
+      "2025-11-05",
+      "2026-04-24",
+      "2026-05-11",
+      "2026-06-22",
+      "2026-07-15"
+    ],
+    "earnings_days_excluded": 24,
+    "prior_year": {
+      "fdr_pass_in_family": 18,
+      "family_size": 21,
+      "rank_corr_with_analysis_period": 0.473
+    }
+  }
+}

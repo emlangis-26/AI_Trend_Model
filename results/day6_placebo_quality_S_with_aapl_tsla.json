@@ -1,0 +1,97 @@
+{
+  "factor": "S",
+  "pool": "with_aapl_tsla",
+  "pool_size": 150,
+  "draws": 1000,
+  "neighbors_per_name": 8,
+  "basket_weighting": "eq",
+  "distinct_baskets_available_capped_100k": 2909,
+  "unique_stocks_in_draws": 24,
+  "candidates": {
+    "NVDA": {
+      "TT": 3.47,
+      "NFLX": 4.217,
+      "COST": 4.667,
+      "ISRG": 4.703,
+      "JCI": 4.737,
+      "WMT": 4.771,
+      "SHW": 4.789,
+      "TJX": 4.89
+    },
+    "AVGO": {
+      "TT": 3.453,
+      "AXON": 3.74,
+      "NFLX": 3.849,
+      "APP": 3.912,
+      "ISRG": 4.219,
+      "DASH": 4.413,
+      "WMT": 4.479,
+      "COST": 4.491
+    },
+    "AMD": {
+      "AAPL": 2.012,
+      "NKE": 2.037,
+      "CMI": 2.564,
+      "ISRG": 2.581,
+      "BA": 2.686,
+      "UBER": 2.928,
+      "TMO": 3.067,
+      "LOW": 3.114
+    },
+    "MU": {
+      "TSLA": 1.564,
+      "CVNA": 1.844,
+      "UBER": 1.975,
+      "BA": 2.058,
+      "PYPL": 2.164,
+      "HOOD": 2.344,
+      "LLY": 2.47,
+      "RCL": 2.521
+    }
+  },
+  "real_basket_loadings": {
+    "beta_MKT_ex": 1.546,
+    "beta_HML": -0.999,
+    "beta_MOM": 0.423,
+    "resid_vol": 0.369
+  },
+  "placebo_basket_loadings_mean": {
+    "beta_MKT_ex": 1.147,
+    "beta_HML": -0.173,
+    "beta_MOM": 0.14,
+    "resid_vol": 0.289
+  },
+  "mean_distance_per_name": {
+    "NVDA": 4.53,
+    "AVGO": 4.069,
+    "AMD": 2.624,
+    "MU": 2.118
+  },
+  "mean_distance": 3.335,
+  "name_loadings": {
+    "NVDA": {
+      "beta_MKT_ex": 1.409,
+      "beta_HML": -1.258,
+      "beta_MOM": 1.085,
+      "resid_vol": 0.233
+    },
+    "AVGO": {
+      "beta_MKT_ex": 1.391,
+      "beta_HML": -1.483,
+      "beta_MOM": 0.805,
+      "resid_vol": 0.429
+    },
+    "AMD": {
+      "beta_MKT_ex": 1.62,
+      "beta_HML": -0.956,
+      "beta_MOM": -0.287,
+      "resid_vol": 0.353
+    },
+    "MU": {
+      "beta_MKT_ex": 1.763,
+      "beta_HML": -0.301,
+      "beta_MOM": 0.088,
+      "resid_vol": 0.459
+    }
+  }
+}

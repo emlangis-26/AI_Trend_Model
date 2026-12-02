@@ -1,0 +1,196 @@
+# Locked specification (Day 1, 2026-12-02).
+# Source of truth for the pipeline. Changing anything under `headline` or
+# `significance` after Day 1 must be recorded in the README change log.
+
+spec_version: 4
+locked_on: 2026-12-02
+
+data:
+  price_history_months: 26          # 252-day warm-up + 12-month analysis period + FF publication lag
+  analysis_days: 252                # analysis period = last 252 trading days ending at last FF date
+  pre_period_days: 252              # prior year: placebo matching + prior-year comparison
+  sample_end: last_ff_date          # no proxy fill for the Fama-French lag
+  return_units: decimal
+  rate_factor: DGS10                # FRED; forward-fill level on bond holidays, then daily change in pct points
+  ff_factors: [SMB, HML, RMW, CMA, MOM]   # FF MKT used only in unit test 1 and one robustness check
+  cap_weight: prior_day_adj_price_x_current_shares
+
+universe:
+  definition: current_sp500_members  # snapshot from Wikipedia S&P 500 list, with download date
+  entry_rule: first_day_with_price_data
+  share_classes:
+    # Basket names only. Both lines excluded from groups, market control and placebo pool.
+    # Cap-weighted basket uses combined market cap of both lines.
+    Alphabet: {basket_ticker: GOOGL, all_tickers: [GOOGL, GOOG]}
+
+factors:
+  H:
+    name: Hyperscalers
+    role: headline
+    tickers: [MSFT, GOOGL, META, AMZN]
+  S:
+    name: Semis
+    role: comparison
+    tickers: [NVDA, AVGO, AMD, MU]
+  C:
+    name: Combined
+    role: reported                 # third reported view alongside H and S
+    tickers: [MSFT, GOOGL, META, AMZN, NVDA, AVGO, AMD, MU]
+
+reported_factors: [H, S, C]        # each gets the full pipeline: placebo, FDR, rolling, robustness
+
+weighting:
+  default: equal
+  comparison: cap
+  variance_share_threshold: 0.70   # above this for one name (or semis inside C) -> inverse-volatility weights
+  separation_corr_threshold: 0.70  # H-S residual correlation above this -> joint H+S model not reported
+  placebo_weighting: mirror_real_basket   # placebo baskets use the same weighting rule as the real one
+
+groupings:
+  sectors: 11
+  industry_groups:
+    - Energy
+    - Materials
+    - Capital Goods
+    - Commercial & Professional Services
+    - Transportation
+    - Automobiles & Components
+    - Consumer Durables & Apparel
+    - Consumer Services
+    - Consumer Discretionary Distribution & Retail
+    - Consumer Staples Distribution & Retail
+    - Food, Beverage & Tobacco
+    - Household & Personal Products
+    - Health Care Equipment & Services
+    - Pharmaceuticals, Biotechnology & Life Sciences
+    - Banks
+    - Financial Services
+    - Insurance
+    - Software & Services
+    - Technology Hardware & Equipment
+    - Semiconductors & Semiconductor Equipment
+    - Telecommunication Services
+    - Media & Entertainment
+    - Utilities
+    - Equity Real Estate Investment Trusts (REITs)
+    - Real Estate Management & Development
+  weighting: cap
+  exclude_all_basket_names: true
+  sub_industry_drilldown:
+    utilities_ipp: [Independent Power Producers & Energy Traders, Renewable Electricity]
+    utilities_regulated: [Electric Utilities, Multi-Utilities, Gas Utilities, Water Utilities]
+    data_center_reits: [Data Center REITs]
+    software: [Application Software, Systems Software]
+    it_services: [IT Consulting & Other Services, Internet Services & Infrastructure]
+    semis_equipment: [Semiconductor Materials & Equipment]
+
+flags:
+  # Mechanically affected: hold basket names' industry peers. Shown with a marker,
+  # excluded from that factor's FDR family.
+  H:
+    - Software & Services
+    - Media & Entertainment
+    - Consumer Discretionary Distribution & Retail
+  S:
+    - Semiconductors & Semiconductor Equipment
+  C:
+    - Software & Services
+    - Media & Entertainment
+    - Consumer Discretionary Distribution & Retail
+    - Semiconductors & Semiconductor Equipment
+
+model:
+  market_control: sp500_ex_basket_capweighted   # rebuilt per factor and per placebo draw
+  controls: [MKT_ex, SMB, HML, RMW, CMA, MOM, d10y]
+  orthogonalize_within_each_window: true
+  standard_errors: newey_west
+  hac_lags: 5
+  windows:
+    full: 252
+    rolling: [60, 126, 252]
+  descriptive_only_windows: [60]
+
+headline:
+  factor: H
+  basket_weighting: equal
+  window: full
+  grouping: industry_groups
+  family: unflagged_industry_groups   # 22 groups for H
+  family_size: 22
+
+significance:
+  # A group is significant only if BOTH hold.
+  fdr_method: fdr_bh
+  fdr_q: 0.10
+  p_values: newey_west_two_sided
+  placebo_band: [5, 95]               # beta must fall outside this percentile band
+  robustness_fdr_method: fdr_by
+
+placebo:
+  draws: 1000
+  seed: 20261202
+  pool:
+    size: 150                         # largest current members by market cap at start of analysis period
+    exclude_industry_groups:
+      - Semiconductors & Semiconductor Equipment
+      - Software & Services
+      - Technology Hardware & Equipment
+    exclude_sub_industries:
+      - Data Center REITs
+      - Independent Power Producers & Energy Traders
+      - Electrical Components & Equipment
+      - Heavy Electrical Equipment
+    # plus all basket tickers and both Alphabet lines. CEG, VST (classified Electric
+    # Utilities, not IPPs) and PWR (grid contractor) added Day 6: AI power-demand names
+    # the sub-industry rule missed. Added before any placebo result was computed.
+    exclude_tickers: [TSLA, CEG, VST, PWR]
+  matching:
+    period: pre_period                # 252 days before analysis period
+    variables: [beta_MKT_ex, beta_HML, beta_MOM, resid_vol]
+    loading_regression_controls: [MKT_ex, SMB, HML, RMW, CMA, MOM, d10y]
+    distance: mahalanobis
+    # Minimum 8; raised one at a time until at least `draws` distinct no-repeat baskets
+    # exist. The hyperscalers share nearest neighbors, so 8 gives too few baskets for H
+    # (Day 6 finding, before any placebo result was computed).
+    neighbors_per_name: 8
+    neighbors_rule: smallest_k_with_enough_distinct_baskets
+  per_draw_exclusion: true            # drawn names removed from groups and MKT_ex
+  # Each group's placebo distribution uses only draws with no names in that group
+  # (a placebo basket co-moves with its own industry peers, mirroring the flag rule).
+  # Added Day 6 AFTER the first placebo run showed the artifact; all-draw percentiles
+  # are still reported for comparison.
+  distribution: clean_draws_per_group
+  robustness_pool_add_back: [AAPL, TSLA]
+
+robustness:
+  # Fixed on Day 8 before any robustness result was computed:
+  # A significant group "survives" a check if, under the altered specification, its
+  # AI beta keeps the same sign and passes BH-FDR (q <= 0.10) within its family.
+  # The placebo band is held at its headline value (not re-drawn per check).
+  # Earnings exclusion uses each view's own basket: H names for H, S names for S, all
+  # eight for C. Y in the headline sentence = H significant groups surviving BOTH
+  # drop_top5_abs_ai_days and exclude_earnings_days.
+  survival_rule: same_sign_and_bh_fdr_in_family
+  core:
+    - placebo_pool_with_aapl_tsla
+    - drop_top5_abs_ai_days
+    - exclude_earnings_days        # each view's own basket
+    - h_vs_s_vs_joint
+    - cap_vs_equal_basket
+    - fdr_by
+    - ff_mkt_instead_of_mkt_ex
+    - prior_year_comparison
+    - raw_corr_vs_beta_sign
+  buffer_day:
+    - lagged_factor_1_to_5
+    - up_vs_down_days
+
+headline_sentences:
+  results: >-
+    Against a style-matched placebo, {X} of 22 industry groups show AI loadings
+    that survive FDR correction; {Y} hold when dropping the largest AI days and
+    earnings days.
+  null: >-
+    No industry group's AI loading stands out from style-matched placebo baskets
+    after FDR correction: over this period, co-movement with the AI capex complex
+    is explained by market, style and rate exposure.

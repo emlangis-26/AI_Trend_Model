@@ -1,0 +1,124 @@
+{
+  "H": {
+    "family_size": 22,
+    "fdr_pass": 8,
+    "outside_placebo_band": 6,
+    "significant": 2,
+    "significant_groups": [
+      {
+        "group": "Automobiles & Components",
+        "beta_AI": 0.471,
+        "q_bh": 0.0178,
+        "placebo_pct": 100.0,
+        "top_name": "TSLA",
+        "top_weight": 0.92
+      },
+      {
+        "group": "Technology Hardware & Equipment",
+        "beta_AI": 0.125,
+        "q_bh": 0.0462,
+        "placebo_pct": 100.0,
+        "top_name": "AAPL",
+        "top_weight": 0.65
+      }
+    ],
+    "significant_by_fdr": 1,
+    "significant_aapl_tsla_pool": 2
+  },
+  "S": {
+    "family_size": 24,
+    "fdr_pass": 8,
+    "outside_placebo_band": 7,
+    "significant": 4,
+    "significant_groups": [
+      {
+        "group": "Technology Hardware & Equipment",
+        "beta_AI": 0.109,
+        "q_bh": 0.0041,
+        "placebo_pct": 100.0,
+        "top_name": "AAPL",
+        "top_weight": 0.65
+      },
+      {
+        "group": "Commercial & Professional Services",
+        "beta_AI": -0.074,
+        "q_bh": 0.0759,
+        "placebo_pct": 4.6,
+        "top_name": "ADP",
+        "top_weight": 0.21
+      },
+      {
+        "group": "Banks",
+        "beta_AI": -0.12,
+        "q_bh": 0.0114,
+        "placebo_pct": 0.2,
+        "top_name": "JPM",
+        "top_weight": 0.42
+      },
+      {
+        "group": "Insurance",
+        "beta_AI": -0.148,
+        "q_bh": 0.0007,
+        "placebo_pct": 0.1,
+        "top_name": "CB",
+        "top_weight": 0.12
+      }
+    ],
+    "significant_by_fdr": 3,
+    "significant_aapl_tsla_pool": 5
+  },
+  "C": {
+    "family_size": 21,
+    "fdr_pass": 6,
+    "outside_placebo_band": 14,
+    "significant": 5,
+    "significant_groups": [
+      {
+        "group": "Technology Hardware & Equipment",
+        "beta_AI": 0.197,
+        "q_bh": 0.0024,
+        "placebo_pct": 100.0,
+        "top_name": "AAPL",
+        "top_weight": 0.65
+      },
+      {
+        "group": "Commercial & Professional Services",
+        "beta_AI": -0.155,
+        "q_bh": 0.0171,
+        "placebo_pct": 0.5,
+        "top_name": "ADP",
+        "top_weight": 0.21
+      },
+      {
+        "group": "Insurance",
+        "beta_AI": -0.296,
+        "q_bh": 0.0003,
+        "placebo_pct": 0.0,
+        "top_name": "CB",
+        "top_weight": 0.12
+      },
+      {
+        "group": "Pharmaceuticals, Biotechnology & Life Sciences",
+        "beta_AI": -0.323,
+        "q_bh": 0.0,
+        "placebo_pct": 0.0,
+        "top_name": "LLY",
+        "top_weight": 0.25
+      },
+      {
+        "group": "Consumer Staples Distribution & Retail",
+        "beta_AI": -0.327,
+        "q_bh": 0.0009,
+        "placebo_pct": 0.0,
+        "top_name": "WMT",
+        "top_weight": 0.58
+      }
+    ],
+    "significant_by_fdr": 5,
+    "significant_aapl_tsla_pool": 5
+  },
+  "headline_factor": "H",
+  "sentence_template": "results",
+  "sentence": "Against a style-matched placebo, 2 of 22 industry groups show AI loadings that survive FDR correction; 0 hold when dropping the largest AI days and earnings days.",
+  "Y": 0
+}

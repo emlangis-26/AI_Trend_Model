@@ -1,0 +1,165 @@
+{
+  "factor": "C",
+  "pool": "headline",
+  "pool_size": 150,
+  "draws": 1000,
+  "neighbors_per_name": 8,
+  "basket_weighting": "ivol",
+  "distinct_baskets_available_capped_100k": 100000,
+  "unique_stocks_in_draws": 25,
+  "candidates": {
+    "MSFT": {
+      "TT": 0.869,
+      "SHW": 1.675,
+      "COST": 1.677,
+      "NFLX": 1.784,
+      "WMT": 1.793,
+      "TJX": 1.809,
+      "HD": 1.869,
+      "ISRG": 1.988
+    },
+    "GOOGL": {
+      "TT": 1.398,
+      "ISRG": 1.95,
+      "SHW": 1.99,
+      "NFLX": 1.998,
+      "HD": 2.106,
+      "WMT": 2.109,
+      "COST": 2.122,
+      "CMI": 2.274
+    },
+    "META": {
+      "TT": 1.805,
+      "ISRG": 1.823,
+      "CMI": 2.037,
+      "SHW": 2.222,
+      "HD": 2.329,
+      "LOW": 2.451,
+      "WMT": 2.492,
+      "DASH": 2.615
+    },
+    "AMZN": {
+      "ISRG": 1.269,
+      "CMI": 1.421,
+      "TT": 1.682,
+      "SHW": 1.706,
+      "HD": 1.78,
+      "LOW": 1.867,
+      "WMT": 2.065,
+      "MCO": 2.188
+    },
+    "NVDA": {
+      "TT": 3.471,
+      "NFLX": 4.207,
+      "COST": 4.675,
+      "ISRG": 4.697,
+      "JCI": 4.762,
+      "WMT": 4.769,
+      "SHW": 4.788,
+      "TJX": 4.907
+    },
+    "AVGO": {
+      "TT": 3.547,
+      "AXON": 3.812,
+      "NFLX": 3.942,
+      "APP": 3.963,
+      "ISRG": 4.263,
+      "DASH": 4.42,
+      "WMT": 4.578,
+      "COST": 4.608
+    },
+    "AMD": {
+      "NKE": 2.084,
+      "CMI": 2.679,
+      "ISRG": 2.688,
+      "BA": 2.805,
+      "FCX": 2.938,
+      "UBER": 3.106,
+      "TMO": 3.164,
+      "DE": 3.273
+    },
+    "MU": {
+      "FCX": 1.273,
+      "CVNA": 1.869,
+      "BA": 2.167,
+      "UBER": 2.183,
+      "PYPL": 2.263,
+      "HOOD": 2.39,
+      "LLY": 2.444,
+      "NKE": 2.575
+    }
+  },
+  "real_basket_loadings": {
+    "beta_MKT_ex": 1.272,
+    "beta_HML": -1.047,
+    "beta_MOM": 0.321,
+    "resid_vol": 0.3
+  },
+  "placebo_basket_loadings_mean": {
+    "beta_MKT_ex": 1.043,
+    "beta_HML": -0.307,
+    "beta_MOM": 0.139,
+    "resid_vol": 0.244
+  },
+  "mean_distance_per_name": {
+    "MSFT": 1.683,
+    "GOOGL": 1.993,
+    "META": 2.222,
+    "AMZN": 1.747,
+    "NVDA": 4.534,
+    "AVGO": 4.142,
+    "AMD": 2.842,
+    "MU": 2.145
+  },
+  "mean_distance": 2.664,
+  "name_loadings": {
+    "MSFT": {
+      "beta_MKT_ex": 0.836,
+      "beta_HML": -0.671,
+      "beta_MOM": 0.265,
+      "resid_vol": 0.171
+    },
+    "GOOGL": {
+      "beta_MKT_ex": 0.885,
+      "beta_HML": -0.903,
+      "beta_MOM": 0.171,
+      "resid_vol": 0.252
+    },
+    "META": {
+      "beta_MKT_ex": 1.209,
+      "beta_HML": -1.022,
+      "beta_MOM": 0.168,
+      "resid_vol": 0.25
+    },
+    "AMZN": {
+      "beta_MKT_ex": 1.177,
+      "beta_HML": -0.829,
+      "beta_MOM": 0.059,
+      "resid_vol": 0.227
+    },
+    "NVDA": {
+      "beta_MKT_ex": 1.357,
+      "beta_HML": -1.481,
+      "beta_MOM": 1.13,
+      "resid_vol": 0.244
+    },
+    "AVGO": {
+      "beta_MKT_ex": 1.391,
+      "beta_HML": -1.693,
+      "beta_MOM": 0.855,
+      "resid_vol": 0.43
+    },
+    "AMD": {
+      "beta_MKT_ex": 1.593,
+      "beta_HML": -1.206,
+      "beta_MOM": -0.232,
+      "resid_vol": 0.359
+    },
+    "MU": {
+      "beta_MKT_ex": 1.732,
+      "beta_HML": -0.573,
+      "beta_MOM": 0.148,
+      "resid_vol": 0.464
+    }
+  }
+}
