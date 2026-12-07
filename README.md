@@ -4,6 +4,8 @@ Which parts of the S&P 500 move with the AI capex complex (hyperscalers and thei
 
 This project builds an orthogonalized AI factor, tests each GICS industry group's loading against a style-matched placebo, and corrects for multiple testing. Results are published as a static site.
 
+**Site:** https://emlangis-26.github.io/AI_Trend_Model/ · **Methods notebook:** [notebooks/methods.ipynb](notebooks/methods.ipynb)
+
 **Model type:** a time-series factor model with Barra-style touches (GICS groupings, style controls, orthogonalized factor). It is not a full cross-sectional Barra model.
 
 ## Locked specification
@@ -72,6 +74,9 @@ python -m http.server 8000 -d site      # then open http://localhost:8000
 ```
 The page state lives in the URL, e.g. `#view=S&grouping=sector&window=60`.
 
+### Publishing
+`.github/workflows/pages.yml` deploys the `site/` folder to GitHub Pages on every push to `main` that touches it. One-time setup: make the repository public (free accounts serve Pages only from public repos), then in Settings > Pages set **Source** to **GitHub Actions**.
+
 ## Data policy
 | Data | Source | In repo? |
 |---|---|---|
@@ -112,6 +117,7 @@ site/                   static website
 | 2026-12-02 | Day 11. Charts 5–7: rolling AI beta (up to three groups with 95% bands, unified hover, collision-free end labels; defaults to the view's significant groups); window-stability heatmap (median beta across all 60/126/252-day windows next to the full-period beta; hover gives the 10th–90th range and sign agreement); AI beta vs rate sensitivity (% return per 10 bp yield rise, partial; cross-group correlation shown). Scatter labels placed greedily to avoid overlaps; sector and drill-down levels are labeled "not tested" rather than "not significant". Site links now point to the GitHub repo. |
 | 2026-12-02 | Day 12. Site text: a one-paragraph short answer, the pre-registered headline (labeled as such), six key findings, and a per-basket "What it shows" note under each chart (site/assets/notes.js), each saying which grouping level its figures come from. Every quoted number was checked against results/site_data.json; tests/test_site.py spot-checks the betas quoted in the text. |
 | 2026-12-07 | Day 13. **Post-freeze robustness check: growth-matched placebo** (config `placebo.growth_matched`, `python -m aibarra.placebo growth`). The headline placebo can't match the AI baskets' growth tilt; this variant re-admits non-AI software and hardware stocks (excluding Oracle, Arista, Dell, Super Micro, HPE), with a 100-clean-draw minimum per decision. Design fixed before results. Placebo value loadings move closer (H −0.27 vs real −0.69; C −0.44 vs −1.05). Every significant group with enough draws stays outside the new range (H 2/2, S 4/4, C 4/5; C Tech Hardware has too few draws). Headline unchanged; recorded as an amendment in results/FROZEN.json, which keeps the original Day 8 freeze time. Also: methods notebook completed (results at a glance, growth-matched placebo, limitations, decision log, reproduction steps); site caveats rewritten by data/method/interpretation, glossary added, screen-reader labels on charts, no-JavaScript message, link-preview tags and favicon. |
+| 2026-12-07 | Day 14. Exploratory buffer-day checks, listed in the spec before results and run after the freeze (`python -m aibarra.exploratory`; results/day14_lagged.csv, results/day14_updown.csv; descriptive only): significant links are same-day; semis moves show small, mixed-sign delayed effects in 9 of 25 groups; semis-view Tech Hardware moves with chip makers on down days (+0.24) but not up days (−0.02). Recorded as a second amendment in results/FROZEN.json. Chart 8 (earnings event study, "if time") not built: it needs each release classified as a capex raise or not, which wasn't collected. GitHub Pages deploy workflow added. |
 
 ## Frozen result (end of Day 8)
 > Against a style-matched placebo, 2 of 22 industry groups show AI loadings that survive FDR correction; 0 hold when dropping the largest AI days and earnings days.

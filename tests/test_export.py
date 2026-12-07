@@ -69,6 +69,14 @@ def test_growth_matched_check_present_for_every_significant_group(site):
 
 
 @needs
+def test_exploratory_outputs_cover_all_views_and_groups():
+    import pandas as pd
+    for name in ["day14_lagged.csv", "day14_updown.csv"]:
+        d = pd.read_csv(RESULTS / name)
+        assert set(d.factor) == {"H", "S", "C"} and (d.groupby("factor").size() == 25).all(), name
+
+
+@needs
 def test_frozen_hashes_match():
     m = json.loads((RESULTS / "FROZEN.json").read_text())
     for name, h in m["sha256"].items():

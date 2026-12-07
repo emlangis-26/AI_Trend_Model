@@ -21,6 +21,14 @@
         "placebo_draws_S_growth_matched.csv",
         "site_data.json"
       ]
+    },
+    {
+      "utc": "2026-12-07T21:38:33+00:00",
+      "description": "Day 14 (2026-12-07): exploratory buffer-day checks added (lagged AI factor 1-5 days; up vs down AI days), as listed in config robustness.buffer_day before results. Descriptive only; no headline or prior result changed.",
+      "files_changed_or_added": [
+        "day14_lagged.csv",
+        "day14_updown.csv"
+      ]
     }
   ],
   "sha256": {
@@ -30,6 +38,8 @@
     "day13_placebo_quality_C_growth_matched.json": "60e1310a7cb7086fdc77301c7ced9a2347fba717fb81565539365b0235666fae",
     "day13_placebo_quality_H_growth_matched.json": "e52fb031312a660eb35b084b50c909031c3ac2b63d77aebd7a54d9cef9ef81c6",
     "day13_placebo_quality_S_growth_matched.json": "f6bfc8d2175d80b65aee35aa5e42b774266a5e28164ee1f3b070a1c1b7a89151",
+    "day14_lagged.csv": "6e6b08d7f8db0411b98f62137945622479d10134c37e628668eec48bc6135410",
+    "day14_updown.csv": "e3d75ca79784104ae19f2f7d38925c19fb8f90c867349a3cc5c2aaf066d51fc1",
     "day4_group_concentration.csv": "c371b64330107510b8f7ef7c24a880dbba6dd1976aee0ee68af58bda2ba2825e",
     "day4_weighting.json": "abd31b644805d8b91f8ce2e3f35eeab083537d6f88f0d115f59c57072f087b97",
     "day5_full_period.csv": "2b9b1ea637de7653e53b24c2e436966a87d1f0f8b9393d6d071f553f9e8973d9",
