@@ -170,18 +170,24 @@ def clean_mask(draws, membership, groups) -> pd.DataFrame:
     return pd.DataFrame({g: [not (set(d) & membership[g]) for d in draws] for g in groups})
 
 
+MIN_CLEAN_DRAWS = 100   # below this a group's placebo decision is reported as insufficient
+
+
 def summarize(actual: pd.DataFrame, betas: pd.DataFrame, band, clean: pd.DataFrame) -> pd.DataFrame:
     a = actual.set_index("group")
     rows = []
     for g in a.index:
         dist_all = betas[g].values
         dist = dist_all[clean[g].values]
-        pct = 100 * (dist < a.loc[g, "beta_AI"]).mean()
-        rows.append({"group": g, "beta_AI": a.loc[g, "beta_AI"], "placebo_pct": pct,
-                     "placebo_p05": np.percentile(dist, 5), "placebo_p50": np.percentile(dist, 50),
-                     "placebo_p95": np.percentile(dist, 95), "n_clean_draws": int(len(dist)),
-                     "placebo_pct_all_draws": 100 * (dist_all < a.loc[g, "beta_AI"]).mean(),
-                     "outside_band": bool(pct < band[0] or pct > band[1])})
+        beta = a.loc[g, "beta_AI"]
+        enough = len(dist) >= MIN_CLEAN_DRAWS
+        pct = 100 * (dist < beta).mean() if len(dist) else np.nan
+        q = (lambda p: np.percentile(dist, p)) if len(dist) else (lambda p: np.nan)
+        rows.append({"group": g, "beta_AI": beta, "placebo_pct": pct,
+                     "placebo_p05": q(5), "placebo_p50": q(50), "placebo_p95": q(95), "n_clean_draws": int(len(dist)),
+                     "placebo_pct_all_draws": 100 * (dist_all < beta).mean(),
+                     "sufficient_draws": bool(enough),
+                     "outside_band": bool(enough and (pct < band[0] or pct > band[1]))})
     return pd.DataFrame(rows)
 
 
@@ -230,7 +236,40 @@ def run_placebo(spec, data, k, label="", add_back=()):
     return summary, betas, draws, quality
 
 
+def growth_matched_spec(spec: dict) -> dict:
+    """Spec copy for the growth-matched robustness placebo (config `placebo.growth_matched`):
+    re-admit the tech groups to the pool, minus AI data-center buildout names."""
+    import copy
+    s = copy.deepcopy(spec)
+    g = spec["placebo"]["growth_matched"]
+    pool = s["placebo"]["pool"]
+    pool["exclude_industry_groups"] = [x for x in pool["exclude_industry_groups"] if x not in g["readmit_industry_groups"]]
+    pool["exclude_tickers"] = sorted(set(pool["exclude_tickers"]) | set(g["still_exclude_tickers"]))
+    return s
+
+
+def run_growth_matched():
+    spec = load_spec()
+    data = Data.load()
+    gspec = growth_matched_spec(spec)
+    for k in spec["reported_factors"]:
+        summary, betas, draws, quality = run_placebo(gspec, data, k, "growth_matched")
+        sfx = f"{k}_growth_matched"
+        summary.to_csv(RESULTS / f"day13_placebo_{sfx}.csv", index=False)
+        pd.DataFrame(draws, columns=spec["factors"][k]["tickers"]).to_csv(RESULTS / f"placebo_draws_{sfx}.csv", index_label="draw")
+        betas.to_parquet(PROCESSED / f"placebo_betas_{sfx}.parquet")
+        (RESULTS / f"day13_placebo_quality_{sfx}.json").write_text(json.dumps(quality, indent=2))
+        print(f"{k}: k={quality['neighbors_per_name']}, {quality['unique_stocks_in_draws']} unique stocks, "
+              f"mean distance {quality['mean_distance']}")
+        print("   real basket   ", quality["real_basket_loadings"])
+        print("   placebo mean  ", quality["placebo_basket_loadings_mean"])
+        print("   candidates    ", sorted({t for c in quality["candidates"].values() for t in c}))
+
+
 def main():
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "growth":
+        return run_growth_matched()
     spec = load_spec()
     data = Data.load()
     for k in spec["reported_factors"]:

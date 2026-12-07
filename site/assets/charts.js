@@ -67,12 +67,15 @@ const SHORT = {
 
 /* Scatter label positions: beside the point, away from x = 0; for two points close
    together, the upper label goes above and the lower one below so they don't collide. */
-function labelPositions(xs, ys, texts, plotW = 860, plotH = 330) {
-  // Greedy: in pixel space (approximate plot size), try right/left/above/below each point and
-  // take the first box that doesn't overlap a label or point already placed.
-  const xr = Math.max(...xs) - Math.min(...xs) || 1, yr = Math.max(...ys) - Math.min(...ys) || 1;
-  const px = xs.map((x) => ((x - Math.min(...xs)) / xr) * plotW), py = ys.map((y) => ((Math.max(...ys) - y) / yr) * plotH);
-  const boxes = px.map((x, i) => [x - 6, py[i] - 6, x + 6, py[i] + 6]);      // the markers themselves
+function labelPositions(xs, ys, texts, plotW = 860, plotH = 330, allX = xs, allY = ys) {
+  // Greedy: in pixel space (approximate plot size, scaled to ALL plotted points so spacing is
+  // realistic), try right/left/above/below each point and take the first box that doesn't
+  // overlap a label or any marker already placed.
+  const x0 = Math.min(...allX), y1 = Math.max(...allY);
+  const xr = Math.max(...allX) - x0 || 1, yr = y1 - Math.min(...allY) || 1;
+  const toPx = (x) => ((x - x0) / xr) * plotW, toPy = (y) => ((y1 - y) / yr) * plotH;
+  const px = xs.map(toPx), py = ys.map(toPy);
+  const boxes = allX.map((x, i) => [toPx(x) - 6, toPy(allY[i]) - 6, toPx(x) + 6, toPy(allY[i]) + 6]);   // every marker
   const overlaps = (b) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   const pos = new Array(xs.length);
   const order = xs.map((_, i) => i).sort((a, b) => py[a] - py[b]);
@@ -277,7 +280,7 @@ function chartHS(el, st) {
   const tested = st.grouping === "industry_group", fewPoints = lo.length <= 12;
   const labelled = pts.filter((p) => fewPoints || p.sigH || p.sigS);
   const posOf = Object.fromEntries(labelPositions(labelled.map((p) => p.x), labelled.map((p) => p.y),
-    labelled.map((p) => shortLabel(p.g)), 860, 360).map((ps, i) => [labelled[i].g, ps]));
+    labelled.map((p) => shortLabel(p.g)), 860, 360, pts.map((p) => p.x), pts.map((p) => p.y)).map((ps, i) => [labelled[i].g, ps]));
   const hover = "<b>%{customdata[0]}</b><br>Hyperscaler beta %{x:+.2f}<br>Semis beta %{y:+.2f}<br>%{customdata[1]}<extra></extra>";
   const cd = (p) => [label(p.g), !tested ? "Significance is tested at the industry-group level" :
     p.sigH && p.sigS ? "Significant in both views" : p.sigH ? "Significant in the hyperscaler view" : p.sigS ? "Significant in the semis view" : "Not significant in either view"];
@@ -412,7 +415,7 @@ function chartRates(el, st) {
   const fewPoints = rest.length <= 12;     // label every point when there are few (sectors, drill-downs)
   const labelled = rows.filter((r) => fewPoints || r.significant);
   const posOf = Object.fromEntries(labelPositions(labelled.map(per10bp), labelled.map((r) => r.beta),
-    labelled.map((r) => shortLabel(r.group)), 860, 330).map((ps, i) => [labelled[i].group, ps]));
+    labelled.map((r) => shortLabel(r.group)), 860, 330, rows.map(per10bp), rows.map((r) => r.beta)).map((ps, i) => [labelled[i].group, ps]));
   const rho = pearson(rows.map(per10bp), rows.map((r) => r.beta));
   const div = plotDiv(el);
   Plotly.newPlot(div, [

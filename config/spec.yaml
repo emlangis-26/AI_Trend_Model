@@ -155,6 +155,18 @@ placebo:
     neighbors_per_name: 8
     neighbors_rule: smallest_k_with_enough_distinct_baskets
   per_draw_exclusion: true            # drawn names removed from groups and MKT_ex
+  # Robustness added Day 13 (2026-12-07), AFTER the Day 8 freeze, fixed before any of its
+  # results were computed. The headline placebo can't match the AI baskets' growth tilt
+  # because strongly growth-tilted large caps are mostly tech. This variant re-admits the
+  # Software & Services and Technology Hardware groups, except names whose main business is
+  # the AI data-center buildout (same rationale as the data-center REIT and power exclusions).
+  # Everything else is unchanged. Survival: the group stays outside the 5th-95th band.
+  growth_matched:
+    readmit_industry_groups: [Software & Services, Technology Hardware & Equipment]
+    still_exclude_tickers: [ORCL, ANET, DELL, SMCI, HPE]
+    # Groups with fewer than 100 clean draws get no decision ("insufficient draws").
+    # Fixed after a group had zero clean draws, before any group's result was read.
+    min_clean_draws: 100
   # Each group's placebo distribution uses only draws with no names in that group
   # (a placebo basket co-moves with its own industry peers, mirroring the flag rule).
   # Added Day 6 AFTER the first placebo run showed the artifact; all-draw percentiles

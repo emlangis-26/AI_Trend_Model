@@ -15,6 +15,8 @@ Checks:
   joint_h_s               H and S entered jointly (H and S views only)
   prior_year              same regressions on the pre-period (regime comparison)
   raw_corr_sign           sign of raw correlation agrees with the beta (informational)
+  placebo_growth_matched  outside the growth-matched placebo range (added Day 13, after the
+                          freeze; None = fewer than 100 clean draws, no decision)
 
 Run:  python -m aibarra.robustness  -> results/day8_robustness_{H,S,C}.csv, results/day8_summary.json
 """
@@ -98,6 +100,12 @@ def main():
         table["raw_corr_sign_agrees"] = np.sign(table["raw_corr"]) == np.sign(table["beta_AI"])
         table["fdr_by_pass"] = base["significant_by"]
         table["placebo_aapl_tsla_pass"] = base["significant_aapl_tsla_pool"]
+        gpath = RESULTS / f"day13_placebo_{k}_growth_matched.csv"
+        growth = pd.read_csv(gpath).set_index("group") if gpath.exists() else None
+        if growth is not None:
+            table["growth_placebo_pct"] = growth["placebo_pct"]
+            table["growth_placebo_sufficient"] = growth["sufficient_draws"]
+            table["growth_placebo_outside_band"] = growth["outside_band"]
         table.to_csv(RESULTS / f"day8_robustness_{k}.csv")
 
         sig = table[table["significant"]]
@@ -105,6 +113,10 @@ def main():
         for g, row in sig.iterrows():
             checks = {name: survives(row["beta_AI"], alt.loc[g] if g in alt.index else None, q)
                       for name, alt in alts.items() if name != "prior_year"}
+            if growth is not None:
+                # Day 13 addition: None when the group has too few clean draws for a decision
+                gr = growth.loc[g]
+                checks["placebo_growth_matched"] = bool(gr["outside_band"]) if gr["sufficient_draws"] else None
             checks["fdr_by"] = bool(row["fdr_by_pass"])
             checks["placebo_aapl_tsla_pool"] = bool(row["placebo_aapl_tsla_pass"])
             checks["raw_corr_sign_agrees"] = bool(row["raw_corr_sign_agrees"])
@@ -113,6 +125,8 @@ def main():
         counts = {}
         for c in (next(iter(per_group.values())).keys() if per_group else []):
             counts[c] = sum(bool(v[c]) for v in per_group.values())
+        if growth is not None:
+            counts["placebo_growth_matched_insufficient_draws"] = sum(v.get("placebo_growth_matched") is None for v in per_group.values())
         both = [g for g, v in per_group.items() if v["drop_top5_abs_ai_days"] and v["exclude_earnings_days"]]
 
         py = alts["prior_year"]

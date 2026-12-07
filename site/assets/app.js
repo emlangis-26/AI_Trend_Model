@@ -99,7 +99,6 @@ function renderHeader() {
   const [a0, a1] = m.analysis_period;
   $$('[data-bind="period"]').forEach((el) => (el.textContent = `Analysis period ${a0} to ${a1}`));
   $('[data-bind="headline"]').textContent = m.headline_sentence;
-  $$('[data-bind="frozen"]').forEach((el) => (el.textContent = m.generated_utc.slice(0, 10)));
   $$('[data-bind="repo"]').forEach((el) => (el.href = REPO_URL));
   $("#tiles").innerHTML = ["H", "S", "C"].map((v) => {
     const s = DATA.robustness_summary[v];
@@ -181,10 +180,23 @@ const SLOTS = {
     const v = state.view;
     const sig = DATA.full[v].filter((r) => r.significant);
     const checks = sig.length ? Object.keys(sig[0].robustness) : [];
-    const pretty = (c) => c.replace(/_/g, " ").replace("abs ai", "|AI|").replace("h s", "H + S").replace("aapl tsla", "Apple+Tesla");
-    el.innerHTML = `<p>${esc(viewName(v))}: ${sig.length} significant group${sig.length === 1 ? "" : "s"}. A group survives a check if it keeps its sign and still passes the false-discovery-rate correction.</p>` +
+    const LABELS = {
+      drop_top5_abs_ai_days: "Drop the 5 biggest AI-factor days",
+      exclude_earnings_days: "Drop the basket's earnings days",
+      cap_weighted_basket: "Cap-weighted basket",
+      equal_weighted_basket: "Equal-weighted basket",
+      ff_market: "Fama-French market instead of ex-basket market",
+      joint_h_s: "Joint hyperscaler + semis model",
+      placebo_growth_matched: "Growth-matched placebo (added after the freeze)",
+      fdr_by: "Stricter FDR (Benjamini-Yekutieli)",
+      placebo_aapl_tsla_pool: "Placebo pool with Apple and Tesla",
+      raw_corr_sign_agrees: "Raw correlation has the same sign",
+      significant_in_prior_year: "Also significant in the prior year",
+    };
+    const cell = (c, x) => (x == null ? (c === "placebo_growth_matched" ? "too few draws" : "–") : x ? "✓ survives" : "✗ fails");
+    el.innerHTML = `<p>${esc(viewName(v))}: ${sig.length} significant group${sig.length === 1 ? "" : "s"}. A group survives a check if it keeps its sign and still passes the false-discovery-rate correction; for the placebo checks, if it stays outside the placebo range. "Too few draws": fewer than 100 placebo baskets without the group's own members, so no decision.</p>` +
       (sig.length ? table(["Check", ...sig.map((r) => esc(label(r.group)))],
-        checks.map((c) => [esc(pretty(c)), ...sig.map((r) => num(r.robustness[c] == null ? "–" : r.robustness[c] ? "✓ survives" : "✗ fails"))])) : "");
+        checks.map((c) => [esc(LABELS[c] || c.replace(/_/g, " ")), ...sig.map((r) => num(cell(c, r.robustness[c])))])) : "");
   },
 };
 
@@ -223,6 +235,12 @@ function renderAll() {
       }
       if (plotly && CHARTS[slot]) {
         CHARTS[slot](el, state);
+        const plot = $(".plot", el);
+        if (plot) {
+          const title = $("h2", el.closest(".card"))?.textContent || "Chart";
+          plot.setAttribute("role", "img");
+          plot.setAttribute("aria-label", `${title} ${viewName(state.view)}. ${text || ""} Exact values are in the data table below the chart.`.trim());
+        }
         // the same numbers as a table, for screen readers and anyone who wants exact values
         const tmp = document.createElement("div");
         SLOTS[slot](tmp);

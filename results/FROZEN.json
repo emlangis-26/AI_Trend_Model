@@ -1,7 +1,35 @@
 {
   "frozen_utc": "2026-12-02T06:55:51+00:00",
   "note": "Analysis frozen at end of Day 8. The site is built only from site_data.json.",
+  "amendments": [
+    {
+      "utc": "2026-12-07T21:28:12+00:00",
+      "description": "Day 13 (2026-12-07): growth-matched placebo robustness check added (config placebo.growth_matched). Headline, significance rule and all prior results unchanged.",
+      "files_changed_or_added": [
+        "day13_placebo_C_growth_matched.csv",
+        "day13_placebo_H_growth_matched.csv",
+        "day13_placebo_S_growth_matched.csv",
+        "day13_placebo_quality_C_growth_matched.json",
+        "day13_placebo_quality_H_growth_matched.json",
+        "day13_placebo_quality_S_growth_matched.json",
+        "day8_robustness_C.csv",
+        "day8_robustness_H.csv",
+        "day8_robustness_S.csv",
+        "day8_summary.json",
+        "placebo_draws_C_growth_matched.csv",
+        "placebo_draws_H_growth_matched.csv",
+        "placebo_draws_S_growth_matched.csv",
+        "site_data.json"
+      ]
+    }
+  ],
   "sha256": {
+    "day13_placebo_C_growth_matched.csv": "c7bcd7960c04c9739342afad1181eb73423b3272a7d27eede340b35764564088",
+    "day13_placebo_H_growth_matched.csv": "7b2c00d2bccda6a7a74c8ede278ac701008c36df4d7c72fca5cd5a4a0fe13e6b",
+    "day13_placebo_S_growth_matched.csv": "41087a64bb5ab5c2d84d761fa3571c55cca12098ef2fe7259abb48c70b28ebe7",
+    "day13_placebo_quality_C_growth_matched.json": "60e1310a7cb7086fdc77301c7ced9a2347fba717fb81565539365b0235666fae",
+    "day13_placebo_quality_H_growth_matched.json": "e52fb031312a660eb35b084b50c909031c3ac2b63d77aebd7a54d9cef9ef81c6",
+    "day13_placebo_quality_S_growth_matched.json": "f6bfc8d2175d80b65aee35aa5e42b774266a5e28164ee1f3b070a1c1b7a89151",
     "day4_group_concentration.csv": "c371b64330107510b8f7ef7c24a880dbba6dd1976aee0ee68af58bda2ba2825e",
     "day4_weighting.json": "abd31b644805d8b91f8ce2e3f35eeab083537d6f88f0d115f59c57072f087b97",
     "day5_full_period.csv": "2b9b1ea637de7653e53b24c2e436966a87d1f0f8b9393d6d071f553f9e8973d9",
@@ -23,17 +51,20 @@
     "day7_significance_H.csv": "fe48fc694cf7def42934473ae43286119c73d978c712bcac6fff3bc44101e3b4",
     "day7_significance_S.csv": "5f99255d1a3873e128aa5f988fcfe54f91f5a8fddf30e1f1b15dedaa8a227f6c",
     "day8_headline.json": "73d5147f107262f5a5433a9fadbede40ebd01e1446283b2794f694fb67472bc5",
-    "day8_robustness_C.csv": "db2757019789a05c2d6108dc43e69f234f8fdf26121b3899632dae5ac989b6a0",
-    "day8_robustness_H.csv": "d2c9781189ead2d4be4ab26eb28801e4740082d2a00d645bdbd604847c6eeab8",
-    "day8_robustness_S.csv": "795d839f33288c84b9d3ea2eb4e76e703cd0fa26b430894558ec7e88321cd8f3",
-    "day8_summary.json": "ed8562f1e07554b511711581f4b0981b23dd43d99f03876c6237122caf107ec2",
+    "day8_robustness_C.csv": "2f4c8fc076d8e0a0bb94e1d3972a67f13ae6f14427867ee8f93293292d00ce33",
+    "day8_robustness_H.csv": "425040139fe86448baf130c79061370098283c4abaca8cc488931faf54b781b6",
+    "day8_robustness_S.csv": "5fd5f193f763676993d94819b5b348cb4c53c1a71abc1da51cbf434c8d5e20d7",
+    "day8_summary.json": "0b75e90f9dd8a80225b589ffe0694dc0bbe02ba7e632c8fef16772da99e5dd78",
     "placebo_draws_C.csv": "0cb8e5b3b3c03ec91d49a9dde58d33a083b96749fef36ef5cc06322de694a67f",
+    "placebo_draws_C_growth_matched.csv": "4bc12878c284c544a216acd45bb0ed03ad88616c81b7ab08835e5f1a1e45732b",
     "placebo_draws_C_with_aapl_tsla.csv": "bb9d30d17ef998e762234003528704443873e6f1eae2ea796e76172730862984",
     "placebo_draws_H.csv": "2fb9190019fc27bb7549643fb45d3e1c723ad6814d26f8bf7e5628ef786ced58",
+    "placebo_draws_H_growth_matched.csv": "75e1e0b627e7736359776a49da03f8af9c61db05646f27a2946e5f4523c9a98d",
     "placebo_draws_H_with_aapl_tsla.csv": "1371de9e015a8b2f76c3e1314760c5487b247bca65342b7d15957cf343a8ad82",
     "placebo_draws_S.csv": "06ea11e0f87faac8295c33b07a9d26ccbf5eca12be4fc90eb392ae0258d9b7e3",
+    "placebo_draws_S_growth_matched.csv": "6e07b5d81f3e50bf355467afc7dbd0febcdb036bba981953fb4a4da72d660767",
     "placebo_draws_S_with_aapl_tsla.csv": "8d6a67a598f96acde296bb9804826dbace400c2e14adc5b9173fef3f06d58cce",
     "rolling.parquet": "67d6b0661456ff37737a98908fb43ea60811b347a0a49056ce161c342d1ebad1",
-    "site_data.json": "a243676384dab1209399d3c0582029aa536f8ecb98a572bdca62871955919785"
+    "site_data.json": "ad24e78694582fbe53fd633cdc3f80cf5c854781df1d702f94434a5c7f88b1d6"
   }
 }

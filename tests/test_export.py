@@ -52,6 +52,23 @@ def test_rolling_series_lengths(site):
 
 
 @needs
+def test_freeze_keeps_original_time_and_logs_amendments():
+    m = json.loads((RESULTS / "FROZEN.json").read_text())
+    assert m["frozen_utc"].startswith("2026-12-02")
+    assert any("growth-matched" in a["description"] for a in m.get("amendments", []))
+    # the headline file must not have been touched by any amendment
+    assert all("day8_headline.json" not in a["files_changed_or_added"] for a in m["amendments"])
+
+
+@needs
+def test_growth_matched_check_present_for_every_significant_group(site):
+    for k, rows in site["full"].items():
+        for r in rows:
+            if r.get("significant"):
+                assert "placebo_growth_matched" in r["robustness"], (k, r["group"])
+
+
+@needs
 def test_frozen_hashes_match():
     m = json.loads((RESULTS / "FROZEN.json").read_text())
     for name, h in m["sha256"].items():

@@ -180,12 +180,27 @@ def main():
                   f"down {v['avg_down_raw']*100:+.2f} / {v['avg_down_net']*100:+.2f}")
 
 
+AMENDMENT = None   # set by a post-freeze run: a one-line description of what was added
+
+
 def freeze():
+    """Write the hash manifest. The original freeze time is kept; a post-freeze rerun must
+    describe itself in AMENDMENT and is appended to the amendment history."""
+    path = RESULTS / "FROZEN.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
     files = sorted(p for p in RESULTS.iterdir() if p.suffix in {".json", ".csv", ".parquet"} and p.name != "FROZEN.json")
-    manifest = {"frozen_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    amendments = old.get("amendments", [])
+    if old and hashes != old.get("sha256"):
+        if not AMENDMENT:
+            raise SystemExit("results changed after the freeze: set export.AMENDMENT to describe the change")
+        changed = sorted(n for n in hashes if hashes[n] != old["sha256"].get(n))
+        amendments.append({"utc": now, "description": AMENDMENT, "files_changed_or_added": changed})
+    manifest = {"frozen_utc": old.get("frozen_utc", now),
                 "note": "Analysis frozen at end of Day 8. The site is built only from site_data.json.",
-                "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
-    (RESULTS / "FROZEN.json").write_text(json.dumps(manifest, indent=2))
+                "amendments": amendments, "sha256": hashes}
+    path.write_text(json.dumps(manifest, indent=2))
 
 
 if __name__ == "__main__":

@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Who moves with AI? Sector exposure to the AI capex complex</title>
   <meta name="description" content="Which S&P 500 industry groups move with hyperscalers and AI chip makers once market, style and rate effects are removed, tested against a style-matched placebo.">
+  <meta property="og:title" content="Who moves with AI? Sector exposure to the AI capex complex">
+  <meta property="og:description" content="Which S&P 500 industry groups move with hyperscalers and AI chip makers beyond market, style and rate effects, tested against style-matched placebo baskets.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='white'/%3E%3Crect x='14' y='11' width='4' height='14' rx='1' fill='white'/%3E%3Crect x='21' y='6' width='4' height='19' rx='1' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8" defer></script>
   <script src="assets/charts.js" defer></script>
@@ -13,6 +19,7 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <noscript><p class="noscript">This page draws its charts and tables with JavaScript. The results are also in the <a href="https://github.com/emlangis-26/AI_Trend_Model/blob/main/notebooks/methods.ipynb">methods notebook</a>.</p></noscript>
 
   <header class="hero">
     <div class="wrap">
@@ -28,7 +35,7 @@
         <h2 id="findings-h">Key findings</h2>
         <ol>
           <li><strong>The hyperscaler links are thin and fragile.</strong> Two of 22 industry groups pass both tests: Autos (beta +0.47, 92% Tesla) and Tech Hardware (+0.13, 65% Apple). Neither survives dropping the five biggest AI days, which carry 19% of the factor's variance. One of them is the day after Alphabet's July 2026 earnings, when Tesla also fell 14.5% on its own report.</li>
-          <li><strong>Financial and defensive groups move against AI, and that holds up.</strong> Against the semis basket, Insurance (−0.15), Banks (−0.12) and Commercial &amp; Professional Services (−0.07) are significant and survive dropping the biggest days and earnings days. Against the combined basket, Staples Retail (−0.33), Pharma &amp; Biotech (−0.32), Insurance (−0.30) and Commercial Services (−0.16) are significant. Those four also pass the stricter Benjamini-Yekutieli correction and were already significant in the prior year, so the pattern isn't new.</li>
+          <li><strong>Financial and defensive groups move against AI, and that holds up.</strong> Against the semis basket, Insurance (−0.15), Banks (−0.12) and Commercial &amp; Professional Services (−0.07) are significant and survive dropping the biggest days and earnings days. Against the combined basket, Staples Retail (−0.33), Pharma &amp; Biotech (−0.32), Insurance (−0.30) and Commercial Services (−0.16) are significant. Those four also pass the stricter Benjamini-Yekutieli correction and were already significant in the prior year, so the pattern isn't new. All of these groups also stay outside a second placebo built from more growth-like stocks. That makes a pure growth-versus-defensive explanation less likely, though even that placebo doesn't fully match the AI baskets' growth tilt.</li>
           <li><strong>Tech Hardware is the one positive link in all three baskets</strong> (beta +0.11 to +0.20). It is 65% Apple but also holds the AI server and networking makers.</li>
           <li><strong>Spenders and suppliers came apart.</strong> Daily returns of the hyperscaler and semis baskets correlated 0.70 in the prior year and 0.33 in the analysis year; after market, style and rate effects, −0.03. The combined basket's moves are mostly the chip makers'.</li>
           <li><strong>Much apparent AI exposure is generic.</strong> Eight groups pass the false-discovery-rate test against the hyperscaler factor, but six of them load just as much on random non-AI baskets with a similar style. Semiconductors' −0.27 on the hyperscaler factor is a market-control effect: it sits at the 33rd placebo percentile and becomes +0.08 in the joint model.</li>
@@ -131,25 +138,53 @@
         <li><strong>Groups.</strong> Cap-weighted GICS sectors and industry groups of current S&amp;P 500 members, excluding the basket.</li>
         <li><strong>Test.</strong> A group counts as significant only if it passes false-discovery-rate correction <em>and</em> its beta falls outside the range produced by style-matched non-AI placebo baskets.</li>
       </ol>
-      <p>Full methodology, code and tests: <a href="https://github.com/emlangis-26/AI_Trend_Model" data-bind="repo">GitHub repository</a> and the <a href="https://github.com/emlangis-26/AI_Trend_Model/blob/main/notebooks/methods.ipynb">methods notebook</a>.</p>
+      <p>The specification, including the significance rule and the headline sentence, was fixed before any returns were pulled. Full methodology, code and tests: <a href="https://github.com/emlangis-26/AI_Trend_Model" data-bind="repo">GitHub repository</a> and the <a href="https://github.com/emlangis-26/AI_Trend_Model/blob/main/notebooks/methods.ipynb">methods notebook</a>.</p>
+      <h3>Terms</h3>
+      <dl class="terms">
+        <dt>AI beta</dt>
+        <dd>How much a group's daily return moves per unit move in the AI factor, after market, style and rate effects. +0.20 means the group tends to rise 0.2% on a day the AI factor rises 1%.</dd>
+        <dt>Placebo range</dt>
+        <dd>The 5th to 95th percentile of the same group's beta on 1,000 baskets of non-AI stocks matched on market beta, momentum, value and volatility. A beta inside it is something any similar basket would produce.</dd>
+        <dt>FDR correction</dt>
+        <dd>Testing 20-plus groups at once makes a few look significant by chance. The Benjamini-Hochberg false-discovery-rate correction keeps the expected share of false findings at about 10%. Benjamini-Yekutieli is a stricter version.</dd>
+        <dt>Flagged</dt>
+        <dd>A group holding a basket's own industry peers, such as Semiconductors for the semis basket. Shown, but left out of the tests.</dd>
+        <dt>Net of standard factors</dt>
+        <dd>A group's return minus the part explained by the market, size, value, profitability, investment, momentum and 10-year yield moves.</dd>
+      </dl>
     </section>
 
     <section class="card prose" id="caveats">
       <h2>Caveats</h2>
+      <h3>Data and universe</h3>
       <ul>
-        <li>Exposures come from return regressions, not company fundamentals. Correlation is not causation.</li>
-        <li>Universe is today's S&amp;P 500 members applied to the whole window (survivorship bias), with current GICS codes.</li>
-        <li>Basket selection uses hindsight; the semis basket is limited to S&amp;P 500 members (no TSMC or ASML).</li>
-        <li>Negative betas are partly an accounting identity: group loadings must roughly average to zero across the market.</li>
-        <li>Some groups are effectively one stock (Autos is 92% Tesla); their results mostly reflect that company.</li>
-        <li>Placebo baskets match market beta, momentum and volatility but not the AI baskets' growth tilt.</li>
-        <li>Rolling estimates overlap and are not independent; 60-day estimates are descriptive.</li>
+        <li><strong>Survivorship.</strong> The universe is today's S&amp;P 500 members applied to the whole window. Rebuilt from them, the index beat SPY by about 3 points over the two-year sample.</li>
+        <li><strong>Classifications.</strong> Current GICS codes are applied to the whole window.</li>
+        <li><strong>Weights.</strong> Cap weights use current share counts, so a company whose share count changed a lot is mis-weighted before the change.</li>
+        <li><strong>Sample end.</strong> The sample ends at the last published Fama-French date, 30 September 2026.</li>
+        <li><strong>Basket choice.</strong> The baskets are chosen with hindsight. The semis basket is limited to S&amp;P 500 members, so TSMC and ASML are out.</li>
       </ul>
+      <h3>Method</h3>
+      <ul>
+        <li><strong>Return-based exposures.</strong> Loadings come from return regressions, not company fundamentals. This is a time-series factor model with Barra-style features, not a full Barra model.</li>
+        <li><strong>Placebo growth match.</strong> The AI baskets lean strongly toward growth stocks (value-factor loading −0.69 for hyperscalers, −1.05 combined), but the headline placebo baskets are close to neutral (−0.08 and −0.31), because almost every strongly growth-tilted large cap is itself tech or AI. A second placebo that lets non-AI software and hardware stocks back in gets closer (−0.27 and −0.44) but still doesn't fully match. Every significant group with enough draws stayed outside that growth-matched range too.</li>
+        <li><strong>Small placebo pools.</strong> Hyperscaler placebos draw on only 14 distinct stocks, and a few groups' placebo ranges rest on fewer than 200 baskets.</li>
+        <li><strong>Conservative betas.</strong> Anything the AI baskets share with the standard factors is credited to those factors. The momentum factor holds many AI names, so some real AI signal is removed with it.</li>
+        <li><strong>Rolling windows.</strong> Rolling estimates overlap heavily and are not independent evidence; 60-day estimates are especially noisy.</li>
+      </ul>
+      <h3>Interpretation</h3>
+      <ul>
+        <li><strong>Correlation, not causation.</strong> A loading says a group moves with the AI factor, not why.</li>
+        <li><strong>Negative betas.</strong> Group loadings must roughly average to zero across the market, so some groups load negatively whenever others load positively. A negative beta means "moves against AI relative to the rest of the market", not "hurt by AI".</li>
+        <li><strong>Single-stock groups.</strong> Some groups are effectively one company (Autos is 92% Tesla, Tech Hardware 65% Apple); their results mostly reflect it.</li>
+        <li><strong>Flagged groups.</strong> Groups that hold a basket's own industry peers are shown but left out of the significance tests, since part of their co-movement is shared industry news.</li>
+      </ul>
+      <p>The full list, with numbers, is in the <a href="https://github.com/emlangis-26/AI_Trend_Model/blob/main/notebooks/methods.ipynb">methods notebook</a>, which also logs every change made after the specification was locked.</p>
     </section>
   </main>
 
   <footer class="wrap foot">
-    <p>Data: Yahoo Finance (prices), Kenneth R. French Data Library (factors), FRED (10-year yield), SEC EDGAR (earnings dates). Analysis frozen <span data-bind="frozen">—</span>. Not investment advice.</p>
+    <p>Data: Yahoo Finance (prices), Kenneth R. French Data Library (factors), FRED (10-year yield), SEC EDGAR (earnings dates). Analysis frozen 2 December 2026; a growth-matched placebo check was added on 7 December 2026 without changing the headline. Not investment advice.</p>
   </footer>
 </body>
 </html>
