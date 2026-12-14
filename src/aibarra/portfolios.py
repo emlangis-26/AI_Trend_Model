@@ -1,4 +1,4 @@
-"""Day 4: group portfolios, AI baskets, variance-contribution check, H-S separation.
+"""Step 4: group portfolios, AI baskets, variance-contribution check, H-S separation.
 
 Group portfolios are built separately for each factor (H, S, C), excluding only that
 factor's basket names (all share classes). Groups then add up to that factor's market

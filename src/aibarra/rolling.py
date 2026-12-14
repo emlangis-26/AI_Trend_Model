@@ -1,4 +1,4 @@
-"""Day 7: rolling-window AI betas for factors H, S and the joint H+S model.
+"""Step 7: rolling-window AI betas for factors H, S and the joint H+S model.
 
 For each window length w in {60, 126, 252} and each end date in the analysis period,
 the factor is orthogonalized to the controls inside the window, then every group is

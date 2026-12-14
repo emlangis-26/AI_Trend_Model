@@ -1,4 +1,4 @@
-"""Day 4 checks: groups partition the market control, basket construction, variance shares."""
+"""Step 4 checks: groups partition the market control, basket construction, variance shares."""
 import numpy as np
 import pandas as pd
 import pytest

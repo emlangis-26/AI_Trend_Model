@@ -1,4 +1,4 @@
-"""Day 8: frozen export and robustness outputs."""
+"""Step 8: frozen export and robustness outputs."""
 import hashlib
 import json
 

@@ -1,10 +1,10 @@
 {
   "frozen_utc": "2026-12-02T06:55:51+00:00",
-  "note": "Analysis frozen at end of Day 8. The site is built only from site_data.json.",
+  "note": "Analysis frozen at end of Step 8. The site is built only from site_data.json.",
   "amendments": [
     {
       "utc": "2026-12-07T21:28:12+00:00",
-      "description": "Day 13 (2026-12-07): growth-matched placebo robustness check added (config placebo.growth_matched). Headline, significance rule and all prior results unchanged.",
+      "description": "Step 13 (2026-12-07): growth-matched placebo robustness check added (config placebo.growth_matched). Headline, significance rule and all prior results unchanged.",
       "files_changed_or_added": [
         "day13_placebo_C_growth_matched.csv",
         "day13_placebo_H_growth_matched.csv",
@@ -24,7 +24,7 @@
     },
     {
       "utc": "2026-12-07T21:38:33+00:00",
-      "description": "Day 14 (2026-12-07): exploratory buffer-day checks added (lagged AI factor 1-5 days; up vs down AI days), as listed in config robustness.buffer_day before results. Descriptive only; no headline or prior result changed.",
+      "description": "Step 14 (2026-12-07): exploratory buffer-step checks added (lagged AI factor 1-5 days; up vs down AI days), as listed in config robustness.buffer_day before results. Descriptive only; no headline or prior result changed.",
       "files_changed_or_added": [
         "day14_lagged.csv",
         "day14_updown.csv"

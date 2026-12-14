@@ -63,7 +63,7 @@ def build(start: str = "2024-09-01") -> pd.DataFrame:
     df["timing"] = df["accepted_et"].map(classify)
     df["release_date"] = df["accepted_et"].dt.normalize()
     # The trading day the market reacts on (next trading day for after-close
-    # releases) is assigned on Day 3 from the price calendar.
+    # releases) is assigned in Step 3 from the price calendar.
     out = (df[["ticker", "release_date", "accepted_et", "timing", "accessionNumber"]]
            .sort_values(["release_date", "ticker"]).reset_index(drop=True))
     return out

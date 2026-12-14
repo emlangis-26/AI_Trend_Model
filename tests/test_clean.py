@@ -1,4 +1,4 @@
-"""Day 3 checks. Unit tests 1-2 from the plan need processed data and skip without it;
+"""Step 3 checks. Unit tests 1-2 from the plan need processed data and skip without it;
 the function tests use small synthetic inputs and always run."""
 import numpy as np
 import pandas as pd

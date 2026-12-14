@@ -45,7 +45,7 @@ Measure how S&P 500 sectors and industry groups move with an "AI capex complex" 
 - **Raw Yahoo price data is not committed to the public repo.**
 - **SPY tracking test and identity test added.**
 - Benjamini-Yekutieli added as a robustness check; 60-day results labeled descriptive; momentum overlap named in caveats.
-- Timeline rebalanced: earnings dates on Day 1, methods notebook started on Day 5.
+- Timeline rebalanced: earnings dates in Step 1, methods notebook started in Step 5.
 - Placebo robustness run with Apple and Tesla back in the pool, with match quality reported for both pools.
 - Cap-weighted basket uses Alphabet's combined market cap across both share classes.
 
@@ -61,12 +61,12 @@ The sample ends at the last date in the Ken French daily file; no proxy fill for
 
 | Item | Source | Handling |
 |---|---|---|
-| Current S&P 500 constituents + GICS sub-industry | Wikipedia S&P 500 list | Current members only; map sub-industry to 25 industry groups (`src/aibarra/gics.py`); snapshot the list with its download date. Day 2: 503 lines, snapshot 2026-12-02 |
+| Current S&P 500 constituents + GICS sub-industry | Wikipedia S&P 500 list | Current members only; map sub-industry to 25 industry groups (`src/aibarra/gics.py`); snapshot the list with its download date. Step 2: 503 lines, snapshot 2026-12-02 |
 | Daily adjusted prices, ~26 months | yfinance | Save raw pulls to local parquet (not committed). A stock enters portfolios on its first day with price data (covers recent IPOs and spin-offs); weights renormalize |
 | Market caps for cap weights | yfinance shares outstanding | Weight = prior-day split-adjusted close (not dividend-adjusted) × current listed-class shares, matching S&P's per-line weighting; state the approximation |
 | Fama-French daily factors (SMB, HML, RMW, CMA, MOM) + RF | Ken French data library (direct CSV) | Convert percent to decimals; end sample at last published date. FF MKT used only in the units test |
 | 10-year Treasury yield (DGS10) | FRED | Forward-fill the level on bond holidays, then take daily change in percentage points |
-| Earnings dates + timing (pre/post market) for H names | SEC EDGAR 8-K Item 2.02 filings (acceptance timestamp, converted from UTC to ET) | After-close reports map to the next trading day. Collected Day 1: 36 releases, all after the close |
+| Earnings dates + timing (pre/post market) for H names | SEC EDGAR 8-K Item 2.02 filings (acceptance timestamp, converted from UTC to ET) | After-close reports map to the next trading day. Collected Step 1: 36 releases, all after the close |
 
 **Share classes:** Alphabet has two S&P 500 lines (GOOGL, GOOG). GOOGL represents it in the basket; both are excluded from every group, the market control and the placebo pool. In the cap-weighted basket, Alphabet's weight uses the combined market cap of both classes (GOOGL alone would roughly halve it). This rule applies only to basket names: other dual-class members (e.g., Fox, News Corp) stay as separate lines in their groups, where cap weighting already handles them correctly.
 
@@ -83,21 +83,21 @@ Hyperscalers (H) is the headline factor; Semis (S) is the comparison and second 
 |---|---|---|
 | H: Hyperscalers | MSFT, GOOGL, META, AMZN | Headline |
 | S: Semis | NVDA, AVGO, AMD, MU | Comparison / second factor |
-| C: Combined AI capex complex | All 8 | Third reported view, full pipeline (inverse-volatility weights per the Day 4 rule) |
+| C: Combined AI capex complex | All 8 | Third reported view, full pipeline (inverse-volatility weights per the Step 4 rule) |
 
 TSMC and ASML are left out because they are not S&P 500 members. MU is included for its high-bandwidth memory exposure to AI data centers.
 
 **Weighting**
 - Default: equal-weight. Cap-weight shown as a comparison (Alphabet at combined GOOGL + GOOG market cap).
-- On Day 4, compute each name's share of basket variance. If one name or one group (semis inside C) exceeds ~70%, switch that basket to inverse-volatility weights and say so.
+- On Step 4, compute each name's share of basket variance. If one name or one group (semis inside C) exceeds ~70%, switch that basket to inverse-volatility weights and say so.
 
 **H vs S separation**
 - Run H alone, S alone, then H + S jointly.
-- Report the H–S residual correlation and VIFs. If the correlation exceeds ~0.7, the joint model can't separate them and is not reported (Day 4: −0.03, so it is reported).
+- Report the H–S residual correlation and VIFs. If the correlation exceeds ~0.7, the joint model can't separate them and is not reported (Step 4: −0.03, so it is reported).
 - H, S and C are all reported side by side; the headline sentence uses H.
 
 **Known issues**
-- Each factor's basket names (all share classes) are excluded from that factor's group portfolios and market control. Groups are built separately for H, S and C, so they add up exactly to that factor's MKT_ex (clarified Day 4; e.g., NVDA stays in the semis group under H).
+- Each factor's basket names (all share classes) are excluded from that factor's group portfolios and market control. Groups are built separately for H, S and C, so they add up exactly to that factor's MKT_ex (clarified Step 4; e.g., NVDA stays in the semis group under H).
 - The factor is framed as the "AI capex complex" (spenders + suppliers), not "AI model companies".
 
 ## 5. Groupings
@@ -117,9 +117,9 @@ TSMC and ASML are left out because they are not S&P 500 members. MU is included 
 Flagged groups are shown on every chart with a marker but left out of that factor's FDR family. The H headline family is therefore 22 groups; S is 24.
 
 ## 6. Methodology
-**Locked headline specification (Day 1):** factor H, equal-weight, full 252-day window, 22 unflagged industry groups, market control = S&P 500 ex-basket, Newey-West standard errors. Everything else is labeled robustness or exploratory.
+**Locked headline specification (Step 1):** factor H, equal-weight, full 252-day window, 22 unflagged industry groups, market control = S&P 500 ex-basket, Newey-West standard errors. Everything else is labeled robustness or exploratory.
 
-**Locked significance rule (Day 1):** a group is "significant" only if both hold:
+**Locked significance rule (Step 1):** a group is "significant" only if both hold:
 1. It survives BH-FDR at q = 0.10 on two-sided Newey-West p-values within its family.
 2. Its AI beta is outside the 5th–95th percentile band of its placebo distribution.
 
@@ -162,7 +162,7 @@ The placebo is what tests "isn't just tech/momentum beta"; orthogonalization alo
 
 **Reading it:** a group at the 99th percentile for H but the 60th for style-matched placebos has an AI-specific loading. High in both means generic growth or momentum beta.
 
-**Day 6 implementation notes:** CEG, VST and PWR added to the pool exclusions (missed by the sub-industry rule). Neighbors per name start at 8 and rise until 1,000 distinct baskets exist (H needed 11: the hyperscalers share nearest neighbors, so H draws use only 14 distinct stocks). Each group's placebo distribution uses only draws with no names in that group (added after the first run; see README change log).
+**Step 6 implementation notes:** CEG, VST and PWR added to the pool exclusions (missed by the sub-industry rule). Neighbors per name start at 8 and rise until 1,000 distinct baskets exist (H needed 11: the hyperscalers share nearest neighbors, so H draws use only 14 distinct stocks). Each group's placebo distribution uses only draws with no names in that group (added after the first run; see README change log).
 
 **Limitations to state:** S placebos match style, not industry, since nearly all large semis are AI-exposed. Placebos don't match the baskets' growth tilt (H: HML −0.69 vs −0.08 for placebos), because almost every strongly growth-tilted large cap is AI-related; "not just growth beta" rests mainly on orthogonalization to HML. Draws share names, so they aren't independent; percentiles are descriptive of the matched-basket distribution.
 
@@ -183,8 +183,8 @@ The headline result is reported as "X of 22 groups significant; Y survive each c
 | FF MKT instead of MKT_ex | Sensitivity to the market-control choice | Core |
 | Prior-year comparison | Regime change | Core |
 | Raw correlation vs AI beta sign | Sign flips caused by controls | Core |
-| Lagged factor (1–5 days) | Delayed effects; exploratory, no FDR claim | Buffer day |
-| Up vs down AI-factor days | Asymmetry; small samples, descriptive | Buffer day |
+| Lagged factor (1–5 days) | Delayed effects; exploratory, no FDR claim | Buffer step |
+| Up vs down AI-factor days | Asymmetry; small samples, descriptive | Buffer step |
 
 **FDR families:** BH-FDR applies within each pre-declared family (one factor × one window × unflagged groups). Rolling-window estimates overlap and are shown descriptively, not tested.
 
@@ -224,10 +224,10 @@ The prior-year comparison is a column in the robustness table, not a chart.
 - AI betas are conservative: variation shared with standard factors is credited to them. In particular, the Fama-French momentum factor holds many basket names, so orthogonalizing against it removes some real AI signal.
 - Rolling estimates overlap and are not independent; 60-day estimates are descriptive.
 
-## 11. Timeline (14 days)
-Analysis freezes at the end of Day 8; the site is built only from the frozen JSON. The methods notebook is written from Day 5 onward, a section per day.
+## 11. Timeline (14 steps)
+Analysis freezes at the end of Step 8; the site is built only from the frozen JSON. The methods notebook is written from Step 5 onward, a section per day.
 
-| Day | Work | Checkpoint |
+| Step | Work | Checkpoint |
 |---|---|---|
 | 1 | Lock baskets, groupings, flags, headline spec, significance rule, FDR families and both headline sentences; set up repo; collect H earnings dates from IR | Spec written in README |
 | 2 | Pull constituents snapshot, ~26 months of prices, shares, Fama-French, FRED | Raw data saved to local parquet |
@@ -244,7 +244,7 @@ Analysis freezes at the end of Day 8; the site is built only from the frozen JSO
 | 13 | Finish methods notebook, caveats section, polish | **Site complete** |
 | 14 | Buffer: lagged-factor and up/down checks, chart 8 if time, publish on GitHub Pages | Final |
 
-**If behind:** cut chart 8, then the buffer-day checks, then chart 7. Never cut the placebo; it carries the headline claim.
+**If behind:** cut chart 8, then the buffer-step checks, then chart 7. Never cut the placebo; it carries the headline claim.
 
 ## 12. Deliverables and stretch goals
 **Deliverables**

@@ -1,4 +1,4 @@
-"""Day 5: orthogonalized AI factor and group regressions.
+"""Step 5: orthogonalized AI factor and group regressions.
 
 For factor k and a window of days:
   1. Controls X = [MKT_ex_k - RF, SMB, HML, RMW, CMA, MOM, d10y].
@@ -57,7 +57,7 @@ def controls(f: pd.DataFrame, k: str, spec: dict, market: str = "ex") -> pd.Data
 
 
 def basket_weighting(spec: dict, k: str) -> str:
-    """Equal-weight unless Day 4 switched that basket to inverse volatility."""
+    """Equal-weight unless Step 4 switched that basket to inverse volatility."""
     import json
     rep = json.loads((RESULTS / "day4_weighting.json").read_text())
     return {"equal": "eq", "inverse_vol": "ivol"}[rep["baskets"][k]["weighting"]]

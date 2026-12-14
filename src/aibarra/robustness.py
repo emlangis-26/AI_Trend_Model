@@ -1,4 +1,4 @@
-"""Day 8: core robustness checks for each reported view (H, S, C).
+"""Step 8: core robustness checks for each reported view (H, S, C).
 
 Survival rule (config/spec.yaml `robustness.survival_rule`, fixed before results): a
 significant group survives a check if its AI beta keeps the same sign and passes BH-FDR
@@ -10,12 +10,12 @@ Checks:
   exclude_earnings_days   drop the view's own basket earnings reaction days, re-run
   cap_weighted_basket     cap-weighted basket (C also: equal-weighted)
   ff_market               Fama-French market factor instead of MKT_ex
-  fdr_by                  Benjamini-Yekutieli instead of BH (from Day 7)
-  placebo_aapl_tsla_pool  placebo pool with Apple and Tesla (from Day 7)
+  fdr_by                  Benjamini-Yekutieli instead of BH (from Step 7)
+  placebo_aapl_tsla_pool  placebo pool with Apple and Tesla (from Step 7)
   joint_h_s               H and S entered jointly (H and S views only)
   prior_year              same regressions on the pre-period (regime comparison)
   raw_corr_sign           sign of raw correlation agrees with the beta (informational)
-  placebo_growth_matched  outside the growth-matched placebo range (added Day 13, after the
+  placebo_growth_matched  outside the growth-matched placebo range (added Step 13, after the
                           freeze; None = fewer than 100 clean draws, no decision)
 
 Run:  python -m aibarra.robustness  -> results/day8_robustness_{H,S,C}.csv, results/day8_summary.json
@@ -114,7 +114,7 @@ def main():
             checks = {name: survives(row["beta_AI"], alt.loc[g] if g in alt.index else None, q)
                       for name, alt in alts.items() if name != "prior_year"}
             if growth is not None:
-                # Day 13 addition: None when the group has too few clean draws for a decision
+                # Step 13 addition: None when the group has too few clean draws for a decision
                 gr = growth.loc[g]
                 checks["placebo_growth_matched"] = bool(gr["outside_band"]) if gr["sufficient_draws"] else None
             checks["fdr_by"] = bool(row["fdr_by_pass"])

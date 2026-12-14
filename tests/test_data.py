@@ -1,4 +1,4 @@
-"""Checks on the Day 2 pulls. Tests needing git-ignored Yahoo data skip if it isn't pulled."""
+"""Checks on the Step 2 pulls. Tests needing git-ignored Yahoo data skip if it isn't pulled."""
 import pandas as pd
 import pytest
 

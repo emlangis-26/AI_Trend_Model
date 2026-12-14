@@ -1,4 +1,4 @@
-"""Day 8: scenario view and the frozen site data export.
+"""Step 8: scenario view and the frozen site data export.
 
 Scenario view (chart 3): for each view, rank analysis-period days by the orthogonalized
 AI factor (full window); take the 10 largest up and 10 largest down days. For each
@@ -198,7 +198,7 @@ def freeze():
         changed = sorted(n for n in hashes if hashes[n] != old["sha256"].get(n))
         amendments.append({"utc": now, "description": AMENDMENT, "files_changed_or_added": changed})
     manifest = {"frozen_utc": old.get("frozen_utc", now),
-                "note": "Analysis frozen at end of Day 8. The site is built only from site_data.json.",
+                "note": "Analysis frozen at end of Step 8. The site is built only from site_data.json.",
                 "amendments": amendments, "sha256": hashes}
     path.write_text(json.dumps(manifest, indent=2))
 

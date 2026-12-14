@@ -1,4 +1,4 @@
-"""Day 14 buffer-day checks (listed in config/spec.yaml `robustness.buffer_day` before results).
+"""Step 14 buffer-step checks (listed in config/spec.yaml `robustness.buffer_day` before results).
 Exploratory and descriptive: no significance claims, no FDR.
 
   lagged   r_g,t = a + controls_t + b0*AI_t + b1*AI_{t-1} + ... + b5*AI_{t-5} + e

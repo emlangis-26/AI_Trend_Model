@@ -156,7 +156,7 @@ details.table-view[open] summary { margin-bottom: 8px; }
 .terms dd { margin: 2px 0 0; color: var(--text-secondary); }
 .noscript { margin: 0; padding: 12px 20px; background: var(--surface-1); border-bottom: 1px solid var(--border); }
 
-/* ---------- placeholder previews (Day 9; replaced by charts) ---------- */
+/* ---------- placeholder previews (Step 9; replaced by charts) ---------- */
 .preview-note { font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; }
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table.data td:first-child { min-width: 150px; }

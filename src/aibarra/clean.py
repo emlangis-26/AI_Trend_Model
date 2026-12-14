@@ -1,4 +1,4 @@
-"""Day 3: clean raw pulls and build daily return, weight and factor tables.
+"""Step 3: clean raw pulls and build daily return, weight and factor tables.
 
 Outputs (data/processed, git-ignored):
   returns.parquet   wide daily simple returns, one column per ticker (NaN where not trading)

@@ -1,4 +1,4 @@
-"""Day 7: rolling windows and the significance rule."""
+"""Step 7: rolling windows and the significance rule."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -12,7 +12,7 @@ needs = pytest.mark.skipif(not (RESULTS / "rolling.parquet").exists(), reason="r
 @pytest.mark.parametrize("k", ["H", "S", "C"])
 def test_last_252_window_equals_full_period(k):
     """The 252-day window ending on the last analysis day is the full period, so the fast
-    estimator must reproduce the Day 5 statsmodels results exactly."""
+    estimator must reproduce the Step 5 statsmodels results exactly."""
     roll = pd.read_parquet(RESULTS / "rolling.parquet")
     last = roll[(roll.model == k) & (roll.window == 252) & (roll.end == roll.end.max())].set_index("group")
     d5 = pd.read_csv(RESULTS / "day5_full_period.csv")

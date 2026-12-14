@@ -1,4 +1,4 @@
-"""Day 6: style-matched placebo test.
+"""Step 6: style-matched placebo test.
 
 1. Pool: current S&P 500 members excluding AI-related groups, sub-industries and names
    (config/spec.yaml `placebo.pool`), with full price history; the 150 largest by

@@ -1,4 +1,4 @@
-"""Day 9: the static site serves the frozen data and renders every slot.
+"""Step 9: the static site serves the frozen data and renders every slot.
 
 The browser test serves site/ locally and loads it in headless Chrome; it skips if
 Chrome isn't installed.
@@ -81,7 +81,7 @@ def dom(url: str) -> str:
     return out.stdout
 
 
-CHARTED = ["ranked", "placebo", "scenario", "hs", "rolling", "stability", "rates"]   # all seven charts (Days 10-11)
+CHARTED = ["ranked", "placebo", "scenario", "hs", "rolling", "stability", "rates"]   # all seven charts (Steps 10-11)
 
 
 @pytest.mark.skipif(CHROME is None, reason="Chrome not installed")

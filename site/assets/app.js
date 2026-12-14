@@ -1,6 +1,6 @@
 /* Who moves with AI? Static site: loads the frozen results and wires the controls.
-   Day 9: state, data loading, controls and data-driven previews per chart slot.
-   Days 10-11 replace each preview with its chart (same render(slot, state) entry points). */
+   Step 9: state, data loading, controls and data-driven previews per chart slot.
+   Steps 10-11 replace each preview with its chart (same render(slot, state) entry points). */
 "use strict";
 
 const DATA_URL = "data/site_data.json";
@@ -104,7 +104,7 @@ function renderHeader() {
   }).join("");
 }
 
-/* ---------------------------------------------------------------- slot previews (Day 9) */
+/* ---------------------------------------------------------------- slot previews (Step 9) */
 const SLOTS = {
   ranked(el) {
     const rows = rowsFor(state.view, state.grouping).slice().sort((a, b) => b.beta - a.beta);

@@ -1,4 +1,4 @@
-"""Day 7: apply the locked significance rule.
+"""Step 7: apply the locked significance rule.
 
 A group is significant only if BOTH hold (config/spec.yaml `significance`):
   1. BH-FDR q <= 0.10 on two-sided Newey-West p-values within the factor's family
@@ -68,7 +68,7 @@ def main():
     headline["headline_factor"] = spec["headline"]["factor"]
     headline["sentence_template"] = "results" if x > 0 else "null"
     headline["sentence"] = (s["results"].replace("{X}", str(x)) if x > 0 else s["null"])
-    headline["sentence_note"] = "{Y} (survives dropping largest AI days and earnings days) is filled on Day 8."
+    headline["sentence_note"] = "{Y} (survives dropping largest AI days and earnings days) is filled in Step 8."
     (RESULTS / "day7_headline.json").write_text(json.dumps(headline, indent=2))
     print(json.dumps(headline, indent=2))
 

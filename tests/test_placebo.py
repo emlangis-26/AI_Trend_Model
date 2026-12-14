@@ -1,4 +1,4 @@
-"""Day 6: placebo machinery."""
+"""Step 6: placebo machinery."""
 import numpy as np
 import pandas as pd
 import pytest

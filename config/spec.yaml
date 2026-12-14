@@ -1,6 +1,6 @@
-# Locked specification (Day 1, 2026-12-02).
+# Locked specification (Step 1, 2026-12-02).
 # Source of truth for the pipeline. Changing anything under `headline` or
-# `significance` after Day 1 must be recorded in the README change log.
+# `significance` after Step 1 must be recorded in the README change log.
 
 spec_version: 4
 locked_on: 2026-12-02
@@ -141,7 +141,7 @@ placebo:
       - Electrical Components & Equipment
       - Heavy Electrical Equipment
     # plus all basket tickers and both Alphabet lines. CEG, VST (classified Electric
-    # Utilities, not IPPs) and PWR (grid contractor) added Day 6: AI power-demand names
+    # Utilities, not IPPs) and PWR (grid contractor) added Step 6: AI power-demand names
     # the sub-industry rule missed. Added before any placebo result was computed.
     exclude_tickers: [TSLA, CEG, VST, PWR]
   matching:
@@ -151,11 +151,11 @@ placebo:
     distance: mahalanobis
     # Minimum 8; raised one at a time until at least `draws` distinct no-repeat baskets
     # exist. The hyperscalers share nearest neighbors, so 8 gives too few baskets for H
-    # (Day 6 finding, before any placebo result was computed).
+    # (Step 6 finding, before any placebo result was computed).
     neighbors_per_name: 8
     neighbors_rule: smallest_k_with_enough_distinct_baskets
   per_draw_exclusion: true            # drawn names removed from groups and MKT_ex
-  # Robustness added Day 13 (2026-12-07), AFTER the Day 8 freeze, fixed before any of its
+  # Robustness added Step 13 (2026-12-07), AFTER the Step 8 freeze, fixed before any of its
   # results were computed. The headline placebo can't match the AI baskets' growth tilt
   # because strongly growth-tilted large caps are mostly tech. This variant re-admits the
   # Software & Services and Technology Hardware groups, except names whose main business is
@@ -169,13 +169,13 @@ placebo:
     min_clean_draws: 100
   # Each group's placebo distribution uses only draws with no names in that group
   # (a placebo basket co-moves with its own industry peers, mirroring the flag rule).
-  # Added Day 6 AFTER the first placebo run showed the artifact; all-draw percentiles
+  # Added Step 6 AFTER the first placebo run showed the artifact; all-draw percentiles
   # are still reported for comparison.
   distribution: clean_draws_per_group
   robustness_pool_add_back: [AAPL, TSLA]
 
 robustness:
-  # Fixed on Day 8 before any robustness result was computed:
+  # Fixed in Step 8 before any robustness result was computed:
   # A significant group "survives" a check if, under the altered specification, its
   # AI beta keeps the same sign and passes BH-FDR (q <= 0.10) within its family.
   # The placebo band is held at its headline value (not re-drawn per check).

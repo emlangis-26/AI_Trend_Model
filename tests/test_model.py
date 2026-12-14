@@ -1,4 +1,4 @@
-"""Day 5: plan unit tests 3 (FWL equality) and 4 (accounting identity)."""
+"""Step 5: plan unit tests 3 (FWL equality) and 4 (accounting identity)."""
 import numpy as np
 import pandas as pd
 import pytest

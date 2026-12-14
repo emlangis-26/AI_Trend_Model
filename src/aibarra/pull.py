@@ -1,4 +1,4 @@
-"""Day 2 raw data pulls.
+"""Step 2 raw data pulls.
 
 Sources and destinations:
   Fama-French daily 5 factors + momentum -> data/external/ff_daily.csv   (decimals)
