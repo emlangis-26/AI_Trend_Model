@@ -31,6 +31,14 @@ def test_site_data_is_the_frozen_file(name):
     assert hashlib.sha256((SITE / "data" / name).read_bytes()).hexdigest() == frozen
 
 
+def test_layout_headline_in_robustness_findings_after_charts():
+    html = (SITE / "index.html").read_text()
+    rob = html.index('id="robustness"')
+    assert html.index('data-bind="headline"') > rob                          # headline lives in Robustness
+    assert html.index('id="chart-rolling"') < html.index('class="findings"') < rob   # findings follow the charts
+    assert 'data-control="window"' not in html                               # window control moved into chart 6
+
+
 def test_removed_charts_are_gone():
     html = (SITE / "index.html").read_text()
     for slot in ["placebo", "stability", "rates"]:

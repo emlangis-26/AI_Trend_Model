@@ -272,6 +272,11 @@ function chartRolling(el, st) {
 
   const sel = (i) => `<label>Line ${i + 1} <select data-rg="${i}"><option value="">(none)</option>${all.map((g) =>
     `<option value="${esc(g)}"${picked[i] === g ? " selected" : ""}>${esc(label(g))}</option>`).join("")}</select></label>`;
+  // window length is this chart's own control
+  el.insertAdjacentHTML("beforeend", `<div class="chart-controls" role="radiogroup" aria-label="Rolling window">
+    <span class="control-label">Window</span>${["60", "126", "252"].map((w) =>
+      `<button type="button" role="radio" data-local="window" data-value="${w}" aria-checked="${st.window === w}">${w} days</button>`).join("")}</div>`);
+  $$("[data-local=window]", el).forEach((b) => b.addEventListener("click", () => setState("window", b.dataset.value)));
   el.insertAdjacentHTML("beforeend", `<div class="chart-controls">${[0, 1, 2].map(sel).join("")}</div>`);
   $$("select[data-rg]", el).forEach((s) => s.addEventListener("change", () => {
     const v = $$("select[data-rg]", el).map((x) => x.value).filter(Boolean);

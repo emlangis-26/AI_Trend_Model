@@ -15,8 +15,8 @@ const NOTES = {
     C: "Four of five links also hold on ordinary days. Commercial & Professional Services misses narrowly without earnings days (q 0.102, just above the 0.10 cutoff). The other four stay within 0.07 of their all-days betas.",
   },
   scenario: {
-    H: "On the hyperscalers' 10 biggest down days, Consumer Discretionary fell 1.4% on average while Information Technology rose 1.0%: money moved from the spenders to the rest of tech. Four of the 20 days were hyperscaler earnings reactions.",
-    S: "On the chip makers' 10 biggest down days, Communication Services rose 1.5% and Health Care 0.6% on average, a rotation out of semis. On their biggest up days, Financials fell 0.5%.",
+    H: "On the hyperscalers' 10 biggest down days, Consumer Discretionary fell 1.4% on average while Information Technology rose 1.0%, consistent with investors rotating from the spenders into the rest of tech. Four of the 20 days were hyperscaler earnings reactions.",
+    S: "On the chip makers' 10 biggest down days, Communication Services rose 1.5% and Health Care 0.6% on average, consistent with a rotation out of semis. On their biggest up days, Financials fell 0.5%.",
     C: "On the combined basket's 10 biggest down days, Health Care rose 1.0% on average, and still 1.0% after removing factor effects. On its biggest up days, Information Technology rose 1.2%. Eight of the 20 days were earnings reactions for a basket company.",
   },
   decoupling: {

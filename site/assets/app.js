@@ -34,7 +34,9 @@ function label(group) {
 function rowsFor(view, grouping) {
   return DATA.full[view].filter((r) => r.level === grouping);
 }
-function viewName(v) { return DATA.meta.views[v].name; }
+// one display name per basket, used everywhere on the page
+const VIEW_NAMES = { H: "Hyperscalers", S: "Semis", C: "Combined" };
+function viewName(v) { return VIEW_NAMES[v] || DATA.meta.views[v].name; }
 
 /* ---------------------------------------------------------------- state <-> URL */
 function readHash() {
@@ -160,8 +162,8 @@ const SLOTS = {
     const sig = DATA.full[v].filter((r) => r.significant);
     const checks = sig.length ? Object.keys(sig[0].robustness) : [];
     const LABELS = {
-      drop_top5_abs_ai_days: "Drop the 5 biggest AI-factor days",
-      exclude_earnings_days: "Drop the basket's earnings days",
+      drop_top5_abs_ai_days: "Ordinary days: without the 5 biggest AI-factor days",
+      exclude_earnings_days: "Ordinary days: without the basket's earnings days",
       cap_weighted_basket: "Cap-weighted basket",
       equal_weighted_basket: "Equal-weighted basket",
       ff_market: "Fama-French market instead of ex-basket market",
@@ -172,8 +174,8 @@ const SLOTS = {
       raw_corr_sign_agrees: "Raw correlation has the same sign",
       significant_in_prior_year: "Also significant in the prior year",
     };
-    const cell = (c, x) => (x == null ? (c === "placebo_growth_matched" ? "too few draws" : "–") : x ? "✓ survives" : "✗ fails");
-    el.innerHTML = `<p>${esc(viewName(v))}: ${sig.length} significant group${sig.length === 1 ? "" : "s"}. A group survives a check if it keeps its sign and still passes the false-discovery-rate correction; for the placebo checks, if it stays outside the placebo range. "Too few draws": fewer than 100 placebo baskets without the group's own members, so no decision.</p>` +
+    const cell = (c, x) => (x == null ? (c === "placebo_growth_matched" ? "too few draws" : "–") : x ? "✓ holds" : "✗ doesn't hold");
+    el.innerHTML = `<p>${esc(viewName(v))}: ${sig.length} significant group${sig.length === 1 ? "" : "s"}. A link holds under a check if it keeps its sign and still passes the false-discovery-rate test; for the placebo checks, if it stays outside the placebo range. The two "ordinary days" rows ask whether a link also shows up without the biggest AI days or earnings days; "doesn't hold" there means the link is concentrated in those days. "Too few draws": fewer than 100 placebo baskets without the group's own members, so no decision.</p>` +
       (sig.length ? table(["Check", ...sig.map((r) => esc(label(r.group)))],
         checks.map((c) => [esc(LABELS[c] || c.replace(/_/g, " ")), ...sig.map((r) => num(cell(c, r.robustness[c])))])) : "");
   },

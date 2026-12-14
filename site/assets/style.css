@@ -81,7 +81,11 @@ h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; lett
 .findings h2 { margin: 0 0 8px; font-size: 19px; }
 .findings ol { margin: 0; padding-left: 20px; }
 .findings li { margin: 0 0 10px; max-width: 900px; }
-.card { scroll-margin-top: 72px; }   /* chart links land below the sticky control bar */
+.card, .findings, .findings h2 { scroll-margin-top: 72px; }   /* anchor links land below the sticky control bar */
+main > .findings { margin: 0 0 20px; }
+.jump { margin: 14px 0 0; font-size: 14px; color: var(--text-secondary); }
+#robustness .headline { margin-top: 4px; }
+.chart-controls .control-label { font-size: 13px; color: var(--text-secondary); margin-right: 4px; }
 .findings .see { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
 .takeaway {
   margin: 2px 0 10px; padding: 10px 14px; border-radius: 8px; max-width: 900px;
