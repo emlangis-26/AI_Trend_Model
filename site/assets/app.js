@@ -198,6 +198,9 @@ function table(head, rows) {
   return `<div class="table-wrap"><table class="data"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
 }
 
+// Charts whose comparison isn't tested at the sector level are hidden for Sectors.
+const HIDDEN_FOR_SECTORS = ["hs"];
+
 function renderAll() {
   const plotly = typeof Plotly !== "undefined" && typeof CHARTS !== "undefined";
   for (const el of $$("[data-slot]")) {
@@ -205,6 +208,10 @@ function renderAll() {
     try {
       if (plotly) $$(".plot", el).forEach((d) => Plotly.purge(d));
       el.innerHTML = "";
+      const card = el.closest(".card");
+      const hide = state.grouping === "sector" && HIDDEN_FOR_SECTORS.includes(slot);
+      if (card) card.hidden = hide;
+      if (hide) continue;
       const text = typeof noteFor === "function" ? noteFor(slot, state.view, state) : "";
       if (text) {
         // notes quote industry-group figures; only charts that follow the Grouping control can disagree
@@ -248,6 +255,16 @@ addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setT
 document.addEventListener("toggle", markScrollable, true);    // data tables inside <details> measure only once open
 
 /* ---------------------------------------------------------------- boot */
+/* A link to a chart that's hidden for Sectors switches to industry groups, then scrolls to it. */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#chart-"]');
+  const target = a && document.querySelector(a.getAttribute("href"));
+  if (!target || !target.hidden) return;
+  e.preventDefault();
+  setState("grouping", "industry_group");
+  requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth" }));
+});
+
 async function boot() {
   readHash();
   syncControls();

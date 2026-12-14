@@ -158,8 +158,17 @@ CHARTED = ["ranked", "robust", "scenario", "decoupling", "hs", "rolling"]   # th
 def test_charts_render_with_table_views(server, view, grouping, extra):
     d = dom(f"{server}#view={view}&grouping={grouping}&window=126{extra}")
     assert 'data-ready="true"' in d and "Could not" not in d
-    assert d.count('class="plot js-plotly-plot"') == len(CHARTED)
-    assert d.count('<details class="table-view">') == len(CHARTED)
+    expected = len(CHARTED) - (1 if grouping == "sector" else 0)      # chart 5 is hidden for Sectors
+    assert d.count('class="plot js-plotly-plot"') == expected
+    assert d.count('<details class="table-view">') == expected
+
+
+@pytest.mark.skipif(CHROME is None, reason="Chrome not installed")
+def test_chart5_hidden_only_for_sectors(server):
+    sec = dom(f"{server}#view=H&grouping=sector")
+    ig = dom(f"{server}#view=H&grouping=industry_group")
+    assert re.search(r'<section class="card" id="chart-hs"[^>]*\bhidden\b', sec)
+    assert not re.search(r'<section class="card" id="chart-hs"[^>]*\bhidden\b', ig)
 
 
 def test_no_drill_down_option():
@@ -183,5 +192,7 @@ def test_page_loads_and_every_slot_renders(server, view, grouping):
     assert "Could not" not in d
     assert "{Y}" not in d and "Loading results" not in d
     for slot in SLOTS:
+        if grouping == "sector" and slot == "hs":
+            continue                                   # hidden for Sectors: not tested at that level
         body = re.search(rf'data-slot="{slot}">(.*?)</table>', d, re.S)
         assert body and "<tr>" in body.group(1), slot
