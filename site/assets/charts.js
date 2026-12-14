@@ -61,8 +61,6 @@ const SHORT = {
   "Communication Services": "Comm. Services",
   "Consumer Discretionary": "Cons. Discretionary",
   "Information Technology": "Info Tech",
-  "Utilities: independent power producers": "Power producers",
-  "Utilities: regulated": "Regulated utilities",
 };
 
 /* Scatter label positions: beside the point, away from x = 0; for two points close
@@ -412,7 +410,7 @@ function chartRates(el, st) {
   const sig = rows.filter((r) => r.significant), rest = rows.filter((r) => !r.significant);
   const hover = "<b>%{customdata[0]}</b><br>Rate sensitivity %{x:+.2f}% per 10 bp rise<br>AI beta %{y:+.2f}<br>%{customdata[1]}<extra></extra>";
   const cd = (r) => [label(r.group), !tested ? "Significance is tested at the industry-group level" : r.significant ? "Significant" : r.flagged ? "Flagged" : "Not significant"];
-  const fewPoints = rest.length <= 12;     // label every point when there are few (sectors, drill-downs)
+  const fewPoints = rest.length <= 12;     // label every point when there are few (sectors)
   const labelled = rows.filter((r) => fewPoints || r.significant);
   const posOf = Object.fromEntries(labelPositions(labelled.map(per10bp), labelled.map((r) => r.beta),
     labelled.map((r) => shortLabel(r.group)), 860, 330, rows.map(per10bp), rows.map((r) => r.beta)).map((ps, i) => [labelled[i].group, ps]));

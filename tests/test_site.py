@@ -86,7 +86,7 @@ CHARTED = ["ranked", "placebo", "scenario", "hs", "rolling", "stability", "rates
 
 @pytest.mark.skipif(CHROME is None, reason="Chrome not installed")
 @pytest.mark.parametrize("view,grouping,extra", [("H", "industry_group", ""), ("S", "sector", "&scen=net&hs=joint&window=60"),
-                                                 ("C", "sub_industry", "&pg=IG:Insurance&window=252"),
+                                                 ("C", "sector", "&pg=IG:Insurance&window=252"),
                                                  ("H", "industry_group", "&rg=IG:Banks|IG:Utilities"), ("S", "industry_group", "&rg=none")])
 def test_charts_render_with_table_views(server, view, grouping, extra):
     d = dom(f"{server}#view={view}&grouping={grouping}&window=126{extra}")
@@ -95,8 +95,21 @@ def test_charts_render_with_table_views(server, view, grouping, extra):
     assert d.count('<details class="table-view">') == len(CHARTED)
 
 
+def test_no_drill_down_option():
+    html = (SITE / "index.html").read_text()
+    assert 'data-value="sub_industry"' not in html and "Drill-downs" not in html
+
+
 @pytest.mark.skipif(CHROME is None, reason="Chrome not installed")
-@pytest.mark.parametrize("view,grouping", [("H", "industry_group"), ("S", "sector"), ("C", "sub_industry")])
+def test_old_drill_down_link_falls_back_to_industry_groups(server):
+    d = dom(f"{server}#view=C&grouping=sub_industry")
+    assert 'data-ready="true"' in d and "Could not" not in d
+    assert re.search(r'aria-checked="true"[^>]*>Industry groups<', d)
+    assert "SUB:" not in d
+
+
+@pytest.mark.skipif(CHROME is None, reason="Chrome not installed")
+@pytest.mark.parametrize("view,grouping", [("H", "industry_group"), ("S", "sector"), ("C", "industry_group")])
 def test_page_loads_and_every_slot_renders(server, view, grouping):
     d = dom(f"{server}#view={view}&grouping={grouping}&window=126")
     assert 'data-ready="true"' in d

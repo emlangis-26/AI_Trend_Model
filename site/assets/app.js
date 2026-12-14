@@ -4,18 +4,11 @@
 "use strict";
 
 const DATA_URL = "data/site_data.json";
-const PREFIX = { sector: "SEC:", industry_group: "IG:", sub_industry: "SUB:" };
-const SUB_LABELS = {
-  utilities_ipp: "Utilities: independent power producers",
-  utilities_regulated: "Utilities: regulated",
-  data_center_reits: "Data-center REITs",
-  software: "Software",
-  it_services: "IT services",
-  semis_equipment: "Semiconductor equipment",
-};
+// Sub-industry drill-downs are in the data but not shown: untested and too small to support findings.
+const PREFIX = { sector: "SEC:", industry_group: "IG:" };
 const DEFAULT_STATE = { view: "H", grouping: "industry_group", window: "126", scen: "raw", hs: "separate", pg: "", rg: "" };
 const REPO_URL = "https://github.com/emlangis-26/AI_Trend_Model";
-const VALID = { view: ["H", "S", "C"], grouping: ["sector", "industry_group", "sub_industry"], window: ["60", "126", "252"],
+const VALID = { view: ["H", "S", "C"], grouping: ["sector", "industry_group"], window: ["60", "126", "252"],
                 scen: ["raw", "net"], hs: ["separate", "joint"] };
 
 let DATA = null;
@@ -34,8 +27,7 @@ const fmtQ = (q) => (q == null ? "–" : q < 0.001 ? "<0.001" : q.toFixed(3));
 const signClass = (x) => (x > 0 ? "pos" : x < 0 ? "neg" : "");
 
 function label(group) {
-  const [lvl, name] = group.split(/:(.*)/s);
-  return lvl === "SUB" ? SUB_LABELS[name] || name : name;
+  return group.split(/:(.*)/s)[1];
 }
 function rowsFor(view, grouping) {
   return DATA.full[view].filter((r) => r.level === grouping);
@@ -52,7 +44,7 @@ function readHash() {
   const pg = p.get("pg");
   if (pg && pg.startsWith("IG:")) state.pg = pg;     // checked against the data when charted
   const rg = p.get("rg");
-  if (rg && /^((IG|SEC|SUB):[^|]+)(\|(IG|SEC|SUB):[^|]+){0,2}$|^none$/.test(rg)) state.rg = rg;
+  if (rg && /^((IG|SEC):[^|]+)(\|(IG|SEC):[^|]+){0,2}$|^none$/.test(rg)) state.rg = rg;
 }
 function writeHash() {
   const p = new URLSearchParams(state);

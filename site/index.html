@@ -27,7 +27,18 @@
       <p class="eyebrow">S&amp;P 500 factor study · <span data-bind="period">loading…</span></p>
       <h1>Who moves with AI?</h1>
       <p class="lede">Which parts of the market move with the companies spending on AI (hyperscalers) and the companies supplying it (chip makers), once market, style and interest-rate effects are removed, and is that link specific to AI?</p>
-      <p class="answer"><strong>Short answer:</strong> outside the hardware supply chain, little moves with AI specifically. The clearest and most robust pattern runs the other way: defensive groups such as insurance, staples retail and pharma move <em>against</em> AI stocks. The hyperscalers' own links to other groups are thin and don't survive robustness checks.</p>
+      <p class="baskets"><strong>The AI baskets:</strong> <em>hyperscalers</em>, the companies spending on AI (Microsoft, Alphabet, Meta, Amazon); <em>semis</em>, the chip makers supplying it (Nvidia, Broadcom, AMD, Micron); and the <em>combined</em> basket of all eight.</p>
+      <section class="how" aria-labelledby="how-h">
+        <h2 id="how-h">How it works</h2>
+        <ol>
+          <li><strong>Data.</strong> Daily returns from September 2025 to September 2026 for current S&amp;P 500 stocks, grouped into 25 GICS industry groups. Each group excludes the basket's own stocks.</li>
+          <li><strong>Model.</strong> A Fama-French six-factor model, covering market, size, value, profitability, investment and momentum, edited in two ways. The market factor is the S&amp;P 500 <em>excluding the basket being tested</em>, so the AI stocks aren't on both sides of the regression. And daily changes in the 10-year Treasury yield are added as a seventh factor.</li>
+          <li><strong>AI factor.</strong> Each basket's daily return minus what that model explains: what moves the AI stocks beyond market, style and rates. Each basket gets its own AI factor.</li>
+          <li><strong>AI beta.</strong> Each industry group's sensitivity to that AI factor, estimated with the same seven factors.</li>
+          <li><strong>Significance.</strong> A group counts only if its AI beta passes a false-discovery-rate test across all groups, <em>and</em> beats 1,000 placebo baskets of non-AI stocks with similar market beta, momentum, value and volatility.</li>
+        </ol>
+      </section>
+      <p class="answer"><strong>Short answer:</strong> the hyperscaler AI factor reaches little of the market. Only 2 of 22 industry groups pass, Autos and Tech Hardware, and neither survives dropping the factor's five biggest days. The semis and combined AI factors show a clearer pattern, and most of it survives robustness checks. Tech Hardware rises with both. Financial and defensive groups fall against them: insurance, banks and commercial services against semis; staples retail, pharma, insurance and commercial services against the combined basket.</p>
       <p class="headline-label">Pre-registered headline (hyperscaler basket, fixed before results)</p>
       <blockquote class="headline" data-bind="headline">Loading results…</blockquote>
       <div class="tiles" id="tiles" aria-live="polite"></div>
@@ -57,9 +68,7 @@
       <div class="control" role="radiogroup" aria-labelledby="lbl-grouping">
         <span class="control-label" id="lbl-grouping">Grouping</span>
         <button type="button" role="radio" data-control="grouping" data-value="sector">Sectors</button>
-        <button type="button" role="radio" data-control="grouping" data-value="industry_group">Industry groups</button>
-        <button type="button" role="radio" data-control="grouping" data-value="sub_industry">Drill-downs</button>
-      </div>
+        <button type="button" role="radio" data-control="grouping" data-value="industry_group">Industry groups</button>      </div>
       <div class="control" role="radiogroup" aria-labelledby="lbl-window">
         <span class="control-label" id="lbl-window">Rolling window</span>
         <button type="button" role="radio" data-control="window" data-value="60">60d</button>
@@ -138,14 +147,8 @@
     </section>
 
     <section class="card prose" id="methods">
-      <h2>Method in brief</h2>
-      <ol>
-        <li><strong>Baskets.</strong> Hyperscalers (MSFT, GOOGL, META, AMZN), semis (NVDA, AVGO, AMD, MU), and the combined AI capex complex (all eight).</li>
-        <li><strong>AI factor.</strong> Each day's basket excess return, with market (S&amp;P 500 excluding the basket), size, value, profitability, investment, momentum and 10-year yield moves regressed out. What's left is the AI-specific part.</li>
-        <li><strong>Groups.</strong> Cap-weighted GICS sectors and industry groups of current S&amp;P 500 members, excluding the basket.</li>
-        <li><strong>Test.</strong> A group counts as significant only if it passes false-discovery-rate correction <em>and</em> its beta falls outside the range produced by style-matched non-AI placebo baskets.</li>
-      </ol>
-      <p>The specification, including the significance rule and the headline sentence, was fixed before any returns were pulled. Full methodology, code and tests: <a href="https://github.com/emlangis-26/AI_Trend_Model" data-bind="repo">GitHub repository</a> and the <a href="https://github.com/emlangis-26/AI_Trend_Model/blob/main/notebooks/methods.ipynb">methods notebook</a>.</p>
+      <h2>Sources and terms</h2>
+      <p>The method is summarized under <a href="#how-h">How it works</a> at the top of the page. The specification, including the significance rule and the headline sentence, was fixed before any returns were pulled. Full methodology, code and tests: <a href="https://github.com/emlangis-26/AI_Trend_Model" data-bind="repo">GitHub repository</a> and the <a href="https://github.com/emlangis-26/AI_Trend_Model/blob/main/notebooks/methods.ipynb">methods notebook</a>.</p>
       <h3>Terms</h3>
       <dl class="terms">
         <dt>AI beta</dt>

@@ -103,7 +103,7 @@ TSMC and ASML are left out because they are not S&P 500 members. MU is included 
 ## 5. Groupings
 - 11 GICS sectors and 25 GICS industry groups, cap-weighted, current S&P 500 members only, excluding the tested factor's basket names (built per factor).
 - Groups where one name is over 50% of cap are labeled "single-stock dominated" on the site (results/day4_group_concentration.csv). Under H: Autos (Tesla 92%), Real Estate Mgmt & Dev (CBRE 78%), Household & Personal Products (P&G 65%), Tech Hardware (Apple 65%), Consumer Staples Retail (Walmart 58%).
-- Sub-industry drill-down: utilities (independent power producers vs regulated), data-center REITs, software, IT services, semis equipment.
+- Sub-industry drill-down: utilities (independent power producers vs regulated), data-center REITs, software, IT services, semis equipment. *Computed but left off the site (2026-12-13): untested, several slices hold only two companies, and they overlap the industry groups.*
 - Note on the site that exclusions change what some groups mean: Communication Services without Alphabet and Meta is mostly Netflix, Disney and telecom.
 
 **Mechanically affected groups.** A group that holds the basket names' industry peers shares industry co-movement that the controls don't remove. Treated the same way for every factor:
