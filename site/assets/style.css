@@ -81,6 +81,8 @@ h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; lett
 .findings h2 { margin: 0 0 8px; font-size: 19px; }
 .findings ol { margin: 0; padding-left: 20px; }
 .findings li { margin: 0 0 10px; max-width: 900px; }
+.card { scroll-margin-top: 72px; }   /* chart links land below the sticky control bar */
+.findings .see { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
 .takeaway {
   margin: 2px 0 10px; padding: 10px 14px; border-radius: 8px; max-width: 900px;
   background: var(--surface-0); border: 1px solid var(--border); font-size: 15px;

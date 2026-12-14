@@ -7,7 +7,7 @@ const NOTES = {
   ranked: {
     H: "Two groups pass both tests: Autos (+0.47, 92% Tesla) and Tech Hardware (+0.13, 65% Apple). Most other positive loadings, in consumer and financial groups, sit inside the gray placebo range, so random non-AI baskets produce them too.",
     S: "Four groups pass. Tech Hardware moves with the chip makers (+0.11); Insurance (−0.15), Banks (−0.12) and Commercial & Professional Services (−0.07) move against them. Semiconductors itself is flagged: its loading is partly shared industry movement.",
-    C: "Five groups pass, and all five also pass the stricter Benjamini-Yekutieli correction: Tech Hardware (+0.20), and four defensive groups moving against AI, namely Staples Retail (−0.33), Pharma & Biotech (−0.32), Insurance (−0.30) and Commercial & Professional Services (−0.16).",
+    C: "Five groups pass, and all five also pass the stricter Benjamini-Yekutieli correction: Tech Hardware (+0.20), and four groups moving against the factor: defensive Staples Retail (−0.33) and Pharma & Biotech (−0.32), financial Insurance (−0.30), and business-services Commercial & Professional Services (−0.16).",
   },
   robust: {
     H: "Without the five biggest AI-factor days, Autos falls from +0.47 to +0.24 and Tech Hardware from +0.13 to +0.08, and neither still passes. Without earnings days both still pass. So these links show up mainly on a handful of large AI days, not on ordinary days.",
