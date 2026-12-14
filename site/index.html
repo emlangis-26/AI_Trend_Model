@@ -31,7 +31,7 @@
       <section class="how" aria-labelledby="how-h">
         <h2 id="how-h">How it works</h2>
         <ol>
-          <li><strong>Data.</strong> Daily returns from September 2025 to September 2026 for current S&amp;P 500 stocks, grouped into 25 GICS industry groups. Each group excludes the basket's own stocks.</li>
+          <li><strong>Data.</strong> Daily returns from September 2025 to September 2026 for current S&amp;P 500 stocks, grouped into 25 GICS industry groups, plus the year before for placebo matching, prior-year comparisons and chart 4. Each group excludes the basket's own stocks.</li>
           <li><strong>Model.</strong> A Fama-French six-factor model, covering market, size, value, profitability, investment and momentum, edited in two ways. The market factor is the S&amp;P 500 <em>excluding the basket being tested</em>, so the AI stocks aren't on both sides of the regression. And daily changes in the 10-year Treasury yield are added as a seventh factor.</li>
           <li><strong>AI factor.</strong> Each basket's daily return minus what that model explains: what moves the AI stocks beyond market, style and rates. Each basket gets its own AI factor.</li>
           <li><strong>AI beta.</strong> Each industry group's sensitivity to that AI factor, estimated with the same seven factors.</li>
@@ -95,7 +95,7 @@
 
     <section class="card" id="chart-hs" data-responds="grouping">
       <header>
-        <h2>5. Spenders or suppliers?</h2>
+        <h2>5. Which groups follow the spenders, and which the suppliers?</h2>
         <p class="dek">Each group's loading on the hyperscaler factor against its loading on the semis factor.</p>
       </header>
       <div class="chart" data-slot="hs"></div>
@@ -113,10 +113,10 @@
     <section class="findings" aria-labelledby="findings-h">
       <h2 id="findings-h">Key findings</h2>
       <ol>
-        <li><strong>Financial, defensive and business-services groups move against the semis and combined AI factors, and most of these links hold on ordinary days.</strong> Against semis: Insurance (−0.15), Banks (−0.12) and Commercial &amp; Professional Services (−0.07), all holding on ordinary days, meaning without the five biggest AI-factor days or the basket's earnings days. Against the combined basket: Staples Retail (−0.33), Pharma &amp; Biotech (−0.32), Insurance (−0.30) and Commercial &amp; Professional Services (−0.16), all also significant the year before; all but Commercial &amp; Professional Services hold on ordinary days. All of them stay outside a second, more growth-like placebo, though it doesn't fully match the AI baskets' growth tilt. <span class="see">See <a href="#chart-ranked">charts 1</a> and <a href="#chart-robust">2</a>.</span></li>
-        <li><strong>Tech Hardware is the one group that rises with all three AI factors, but the link holds on ordinary days only against semis and the combined basket.</strong> Its betas are +0.11 against semis, +0.20 against the combined basket and +0.13 against the hyperscalers; the hyperscaler link no longer passes without the five biggest AI-factor days. The group is 65% Apple but also holds the AI server and networking makers. <span class="see">See <a href="#chart-robust">chart 2</a>.</span></li>
-        <li><strong>The hyperscaler AI factor reaches little of the market beyond generic large-cap movement.</strong> Of the eight groups that pass the false-discovery-rate test against it, six load as much on random non-AI baskets with a similar style. The other two, Autos (+0.47, 92% Tesla) and Tech Hardware (+0.13), show up mainly on the factor's five biggest days (19% of its variance), though both pass without earnings days. Five days can't separate AI news from coincidence: on one, the reaction to Alphabet's July 2026 earnings, Tesla also fell 14.5% on its own report. Semiconductors' −0.27 is likely a market-control effect (33rd placebo percentile; +0.08 in the joint model). <span class="see">See <a href="#chart-ranked">charts 1</a>, <a href="#chart-robust">2</a> and <a href="#chart-hs">5</a>.</span></li>
-        <li><strong>Spenders and suppliers came apart.</strong> The hyperscaler and semis baskets' daily returns correlated 0.70 in the prior year and 0.33 in the analysis year, and −0.03 once market, style and rate effects are removed. The two AI factors capture different things, which is why the baskets give such different answers. The combined basket blends the two, correlating about equally with each (0.83 with semis, 0.79 with hyperscalers). <span class="see">See <a href="#chart-decoupling">chart 4</a>.</span></li>
+        <li><strong>Financial, defensive and business-services groups move against the semis and combined AI factors, and most of these links hold on ordinary days.</strong> Insurance, banks and commercial &amp; professional services against semis; staples retail, pharma, insurance and commercial &amp; professional services against the combined basket. <span class="see">See <a href="#chart-ranked">charts 1</a> and <a href="#chart-robust">2</a>.</span></li>
+        <li><strong>Tech Hardware is the one group that rises with all three AI factors, but the link holds on ordinary days only against semis and the combined basket.</strong> It is 65% Apple but also holds the AI server and networking makers. <span class="see">See <a href="#chart-robust">chart 2</a>.</span></li>
+        <li><strong>The hyperscaler AI factor reaches little of the market beyond generic large-cap movement.</strong> Six of the eight groups passing the false-discovery-rate test load as much on random non-AI baskets, and the other two, Autos and Tech Hardware, show up mainly on the factor's five biggest days. <span class="see">See <a href="#chart-ranked">charts 1</a>, <a href="#chart-robust">2</a> and <a href="#chart-hs">5</a>.</span></li>
+        <li><strong>Spenders and suppliers came apart.</strong> The two baskets' correlation fell from 0.70 in the prior year to 0.33 in the analysis year, and to −0.03 after controls, so the combined basket blends two largely separate signals. <span class="see">See <a href="#chart-decoupling">chart 4</a>.</span></li>
         <li><strong>Groups exposed to the AI factors aren't simply the rate-sensitive ones.</strong> Across industry groups, AI beta and sensitivity to the 10-year yield are only weakly related (correlations −0.07 to −0.22).</li>
       </ol>
       </section>
@@ -125,7 +125,7 @@
       <h2>Robustness</h2>
       <p class="headline-label">Pre-registered headline (hyperscaler basket, fixed before results)</p>
       <blockquote class="headline" data-bind="headline">Loading results…</blockquote>
-      <p>This sentence was written before any results and is kept word for word. "Dropping the largest AI days and earnings days" is the ordinary-days check in <a href="#chart-robust">chart 2</a>: the two hyperscaler links are significant over the full year, but they show up mainly on a few large AI days rather than on ordinary days.</p>
+      <p>This sentence was written before any results and is kept word for word. For the hyperscaler basket, "dropping the largest AI days and earnings days" is the ordinary-days check in <a href="#chart-robust">chart 2</a>: its two links are significant over the full year but show up mainly on a few large AI days rather than on ordinary days.</p>
       <h3>All checks</h3>
       <p>Chart 2 shows the first two checks visually; this table is the full record for the selected basket.</p>
       <div data-slot="robustness"></div>

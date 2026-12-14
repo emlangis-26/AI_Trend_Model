@@ -205,7 +205,7 @@ function renderAll() {
     try {
       if (plotly) $$(".plot", el).forEach((d) => Plotly.purge(d));
       el.innerHTML = "";
-      const text = typeof noteFor === "function" ? noteFor(slot, state.view) : "";
+      const text = typeof noteFor === "function" ? noteFor(slot, state.view, state) : "";
       if (text) {
         // notes quote industry-group figures; only charts that follow the Grouping control can disagree
         const followsGrouping = ["ranked", "hs", "rolling"].includes(slot);
@@ -234,9 +234,18 @@ function renderAll() {
       console.error(err);
     }
   }
+  markScrollable();
   document.body.dataset.ready = "true";
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => DATA && renderAll());
+
+/* Tables wider than the screen scroll sideways; flag them so a hint shows above. */
+function markScrollable() {
+  for (const w of $$(".table-wrap")) w.classList.toggle("scrolls", w.clientWidth > 0 && w.scrollWidth > w.clientWidth + 2);
+}
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(markScrollable, 150); });
+document.addEventListener("toggle", markScrollable, true);    // data tables inside <details> measure only once open
 
 /* ---------------------------------------------------------------- boot */
 async function boot() {

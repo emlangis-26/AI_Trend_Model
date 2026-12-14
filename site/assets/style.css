@@ -165,6 +165,10 @@ details.table-view[open] summary { margin-bottom: 8px; }
 /* ---------- placeholder previews (Step 9; replaced by charts) ---------- */
 .preview-note { font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; }
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap.scrolls::before {
+  content: "Scroll sideways for more →"; display: block; position: sticky; left: 0;
+  font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;
+}
 table.data td:first-child { min-width: 150px; }
 table.data { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 table.data th, table.data td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
