@@ -10,9 +10,9 @@ const NOTES = {
     C: "Five groups pass, and all five also pass the stricter Benjamini-Yekutieli correction: Tech Hardware (+0.20), and four defensive groups moving against AI, namely Staples Retail (−0.33), Pharma & Biotech (−0.32), Insurance (−0.30) and Commercial & Professional Services (−0.16).",
   },
   robust: {
-    H: "Without the five biggest AI-factor days, Autos falls from +0.47 to +0.24 and Tech Hardware from +0.13 to +0.08, and neither still passes. Without earnings days both still pass, so the hyperscaler result rests on a handful of large days.",
-    S: "All four groups still pass with either set of days removed. Insurance barely moves (−0.15, −0.15, −0.14); Banks weakens the most without the biggest days (−0.12 to −0.08).",
-    C: "Four of five still pass both checks. Commercial & Professional Services misses narrowly without earnings days (q 0.102, just above the 0.10 cutoff). The other four stay within 0.07 of their all-days betas.",
+    H: "Without the five biggest AI-factor days, Autos falls from +0.47 to +0.24 and Tech Hardware from +0.13 to +0.08, and neither still passes. Without earnings days both still pass. So these links show up mainly on a handful of large AI days, not on ordinary days.",
+    S: "All four links also hold on ordinary days: they still pass with either set of days removed. Insurance barely moves (−0.15, −0.15, −0.14); Banks weakens the most without the biggest days (−0.12 to −0.08).",
+    C: "Four of five links also hold on ordinary days. Commercial & Professional Services misses narrowly without earnings days (q 0.102, just above the 0.10 cutoff). The other four stay within 0.07 of their all-days betas.",
   },
   scenario: {
     H: "On the hyperscalers' 10 biggest down days, Consumer Discretionary fell 1.4% on average while Information Technology rose 1.0%: money moved from the spenders to the rest of tech. Four of the 20 days were hyperscaler earnings reactions.",

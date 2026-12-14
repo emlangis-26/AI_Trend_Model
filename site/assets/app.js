@@ -98,7 +98,7 @@ function renderHeader() {
       <div class="tile-label">${esc(viewName(v))}</div>
       <div class="tile-tickers">${esc(m.views[v].tickers.join(" · "))}</div>
       <div class="tile-value">${m.views[v].significant} <small>of ${m.views[v].family_size} groups significant</small></div>
-      <div class="tile-note">${robust} survive dropping the biggest AI days and earnings days</div>
+      <div class="tile-note">${robust} also hold on ordinary days (without the biggest AI days and earnings days)</div>
     </div>`;
   }).join("");
 }
