@@ -104,6 +104,16 @@ function spreadLabels(ys, minGap) {
 }
 const shortLabel = (g) => SHORT[label(g)] || label(g);
 
+/* Where a beta sits in its placebo distribution, in words: "below every placebo basket",
+   "at the 33rd percentile", "above every placebo basket". */
+function placeboRank(pct) {
+  const n = Math.round(pct);
+  if (n <= 0) return "below every placebo basket";
+  if (n >= 100) return "above every placebo basket";
+  const v = n % 100, suffix = v >= 11 && v <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th";
+  return `at the ${n}${suffix} percentile`;
+}
+
 function groupLabel(r, maxLen = 44) {
   let s = label(r.group);
   if (s.length > maxLen) s = s.slice(0, maxLen - 1) + "…";
@@ -141,11 +151,12 @@ function chartRanked(el, st) {
     name: "AI beta with 95% interval", showlegend: false,
     customdata: rows.map((r) => [
       label(r.group), fmt(r.beta - 1.96 * r.se), fmt(r.beta + 1.96 * r.se), fmtQ(r.q_bh),
-      r.placebo_p05 != null ? `${fmt(r.placebo_p05)} to ${fmt(r.placebo_p95)} (beta at ${r.placebo_pct.toFixed(0)}th pct)` : "not run at this level",
+      r.placebo_p05 != null ? `${fmt(r.placebo_p05)} to ${fmt(r.placebo_p95)} (${placeboRank(r.placebo_pct)})` : "not run at this level",
       r.significant ? "Significant" : r.flagged ? "Flagged: shares industry with basket names, outside the test" : r.in_family === false ? "Not tested at this level" : "Not significant",
       r.single_stock_dominated ? `${r.top_name} is ${Math.round(r.top_weight * 100)}% of the group` : "",
+      fmt(r.beta),
     ]),
-    hovertemplate: "<b>%{customdata[0]}</b><br>AI beta %{x:+.2f} (95%: %{customdata[1]} to %{customdata[2]})<br>" +
+    hovertemplate: "<b>%{customdata[0]}</b><br>AI beta %{customdata[7]} (95%: %{customdata[1]} to %{customdata[2]})<br>" +
       "FDR q: %{customdata[3]}<br>Placebo: %{customdata[4]}<br>%{customdata[5]}<br>%{customdata[6]}<extra></extra>",
   });
   // legend entries: one per sign, since the bar trace mixes both colors
@@ -183,10 +194,12 @@ function chartScenario(el, st) {
   const z = groups.map((g) => [avgUp(g) * 100, avgDn(g) * 100, null, ...sc.groups[g][mode].map((v) => v * 100)]);
   const flat = z.flat().filter((v) => v != null).map(Math.abs).sort((a, b) => a - b);
   const zmax = Math.max(0.5, flat[Math.floor(flat.length * 0.95)]);
-  const custom = groups.map((g) => [
-    [label(g), "Average of the 10 up days", "", ""], [label(g), "Average of the 10 down days", "", ""], [label(g), "", "", ""],
-    ...sc.days.map((d) => [label(g), d.date, fmt(d.ai_factor * 100, 2) + "%",
-      d.basket_earnings.length ? "Basket earnings: " + d.basket_earnings.join(", ") : "No basket earnings"])]);
+  const pctTxt = (v) => (v == null ? "" : fmt(v, 2) + "%");
+  const custom = groups.map((g, gi) => [
+    [label(g), "Average of the 10 up days", "", "", pctTxt(z[gi][0])], [label(g), "Average of the 10 down days", "", "", pctTxt(z[gi][1])],
+    [label(g), "", "", "", ""],
+    ...sc.days.map((d, di) => [label(g), d.date, "<br>AI factor that day: " + fmt(d.ai_factor * 100, 2) + "%",
+      d.basket_earnings.length ? "Basket earnings: " + d.basket_earnings.join(", ") : "No basket earnings", pctTxt(z[gi][di + 3])])]);
   const div = plotDiv(el);
   Plotly.newPlot(div, [{
     type: "heatmap", x: xAll, y: groups, z, customdata: custom, xgap: 2, ygap: 2,
@@ -194,7 +207,7 @@ function chartScenario(el, st) {
     colorbar: { title: { text: mode === "raw" ? "Return %" : "Net %", font: { color: t.text2, size: 11 } }, thickness: 10, len: 0.8,
                 tickfont: { color: t.text2, size: 10 }, outlinewidth: 0 },
     hovertemplate: "<b>%{customdata[0]}</b><br>%{customdata[1]}<br>" + (mode === "raw" ? "Return" : "Return net of factors") +
-      " %{z:+.2f}%<br>AI factor that day: %{customdata[2]}<br>%{customdata[3]}<extra></extra>",
+      " %{customdata[4]}%{customdata[2]}<br>%{customdata[3]}<extra></extra>",
     hoverongaps: false, showscale: true, name: "",
   }], baseLayout(t, {
     showlegend: false, height: groups.length * 30 + 160, margin: { l: 10, r: 10, t: 30, b: 90 },
@@ -233,9 +246,10 @@ function chartHS(el, st) {
   const labelled = pts.filter((p) => fewPoints || p.sigH || p.sigS);
   const posOf = Object.fromEntries(labelPositions(labelled.map((p) => p.x), labelled.map((p) => p.y),
     labelled.map((p) => shortLabel(p.g)), 860, 360, pts.map((p) => p.x), pts.map((p) => p.y)).map((ps, i) => [labelled[i].g, ps]));
-  const hover = "<b>%{customdata[0]}</b><br>Hyperscaler beta %{x:+.2f}<br>Semis beta %{y:+.2f}<br>%{customdata[1]}<extra></extra>";
+  const hover = "<b>%{customdata[0]}</b><br>Hyperscaler beta %{customdata[2]}<br>Semis beta %{customdata[3]}<br>%{customdata[1]}<extra></extra>";
   const cd = (p) => [label(p.g), !tested ? "Significance is tested at the industry-group level" :
-    p.sigH && p.sigS ? "Significant in both views" : p.sigH ? "Significant in the hyperscaler view" : p.sigS ? "Significant in the semis view" : "Not significant in either view"];
+    p.sigH && p.sigS ? "Significant in both views" : p.sigH ? "Significant in the hyperscaler view" : p.sigS ? "Significant in the semis view" : "Not significant in either view",
+    fmt(p.x), fmt(p.y)];
   const div = plotDiv(el);
   Plotly.newPlot(div, [
     { type: "scatter", mode: fewPoints ? "markers+text" : "markers", x: lo.map((p) => p.x), y: lo.map((p) => p.y), customdata: lo.map(cd), hovertemplate: hover,
@@ -293,8 +307,8 @@ function chartRolling(el, st) {
     traces.push({ type: "scatter", mode: "lines", x: [...dates, ...dates.slice().reverse()], y: [...up, ...lo.slice().reverse()],
       fill: "toself", fillcolor: rgba(colors[i], 0.13), line: { width: 0 }, hoverinfo: "skip", showlegend: false });
     traces.push({ type: "scatter", mode: "lines", x: dates, y: b, name: label(g), line: { color: colors[i], width: 2 },
-      customdata: b.map((_, j) => [fmt(lo[j]), fmt(up[j])]),
-      hovertemplate: `${esc(shortLabel(g))}: %{y:+.2f} (%{customdata[0]} to %{customdata[1]})<extra></extra>` });
+      customdata: b.map((v, j) => [fmt(lo[j]), fmt(up[j]), fmt(v)]),
+      hovertemplate: `${esc(shortLabel(g))}: %{customdata[2]} (%{customdata[0]} to %{customdata[1]})<extra></extra>` });
     annotations.push({ x: dates[dates.length - 1], y: b[b.length - 1], xanchor: "left", xshift: 6, text: esc(shortLabel(g)),
       showarrow: false, font: { size: 11, color: t.text } });
   });
@@ -337,8 +351,8 @@ function chartRobust(el, st) {
     traces.push({
       type: "scatter", mode: "markers", name, showlegend: false, x: rows.map((r) => r[bk]), y,
       marker: { color, size: 13, symbol: rows.map((r) => (r[qk] <= 0.1 ? sym : `${sym}-open`)), line: { color, width: 2 } },
-      customdata: rows.map((r) => [label(r.group), fmtQ(r[qk]), r[qk] <= 0.1 ? "still passes FDR" : "no longer passes FDR"]),
-      hovertemplate: `<b>%{customdata[0]}</b><br>${name}: %{x:+.2f}<br>FDR q %{customdata[1]}, %{customdata[2]}<extra></extra>`,
+      customdata: rows.map((r) => [label(r.group), fmtQ(r[qk]), r[qk] <= 0.1 ? "still passes FDR" : "no longer passes FDR", fmt(r[bk])]),
+      hovertemplate: `<b>%{customdata[0]}</b><br>${name}: %{customdata[3]}<br>FDR q %{customdata[1]}, %{customdata[2]}<extra></extra>`,
     });
     traces.push({ type: "scatter", mode: "markers", name, x: [null], y: [y[0]], hoverinfo: "skip",
                   marker: { color, size: 11, symbol: sym } });     // legend entry with a filled marker
@@ -367,7 +381,8 @@ function chartDecoupling(el) {
   const div = plotDiv(el);
   Plotly.newPlot(div, [{
     type: "scatter", mode: "lines", x: d.dates, y: d.corr, name: "63-day correlation", line: { color: t.s1, width: 2 },
-    hovertemplate: "Window ending %{x|%b %d, %Y}<br>Correlation %{y:.2f}<extra></extra>",
+    customdata: d.corr.map((c) => fmt(c).replace("+", "")),
+    hovertemplate: "Window ending %{x|%b %d, %Y}<br>Correlation %{customdata}<extra></extra>",
   }], baseLayout(t, {
     showlegend: false, height: 360, margin: { l: 10, r: 20, t: 40, b: 40 },
     xaxis: AXIS(t, { type: "date", range: [d.dates[0], last] }),

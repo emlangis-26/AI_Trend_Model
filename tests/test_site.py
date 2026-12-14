@@ -39,6 +39,58 @@ def test_layout_headline_in_robustness_findings_after_charts():
     assert 'data-control="window"' not in html                               # window control moved into chart 6
 
 
+HOVER_PROBE = """
+(function wait() {
+  if (document.body.dataset.ready !== "true") return setTimeout(wait, 200);
+  setTimeout(() => {
+    const out = [];
+    document.querySelectorAll(".plot.js-plotly-plot").forEach((p) => {
+      const slot = p.closest("[data-slot]").dataset.slot;
+      const i = p.data.findIndex((t) => t.hoverinfo !== "skip" && t.x && t.x.filter((v) => v != null).length > 1);
+      const pt = p.data[i].type === "heatmap" ? [0, 5] : Math.floor(p.data[i].x.length / 2);
+      Plotly.Fx.hover(p, [{ curveNumber: i, pointNumber: pt }]);
+      out.push(slot + "::" + [...p.querySelectorAll(".hoverlayer text")].map((e) => e.textContent).join(" | "));
+    });
+    const pre = document.createElement("pre"); pre.id = "hover-probe"; pre.textContent = out.join("\\n");
+    document.body.appendChild(pre);
+  }, 800);
+})();
+"""
+
+
+@pytest.mark.skipif(CHROME is None, reason="Chrome not installed")
+def test_tooltips_show_formatted_numbers(tmp_path):
+    """Hover every chart in a test copy of the site: tooltips must exist and show numbers
+    with at most two decimals, never raw floats like 0.4706 or -0.16999999999999998."""
+    site = tmp_path / "site"
+    shutil.copytree(SITE, site)
+    (site / "hover_probe.js").write_text(HOVER_PROBE)
+    idx = site / "index.html"
+    idx.write_text(idx.read_text().replace('<script src="assets/app.js" defer></script>',
+                                           '<script src="assets/app.js" defer></script><script src="hover_probe.js" defer></script>'))
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
+    handler.log_message = lambda *a, **k: None
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        d = dom(f"http://127.0.0.1:{httpd.server_address[1]}/#view=C")
+    finally:
+        httpd.shutdown()
+    m = re.search(r'<pre id="hover-probe">(.*?)</pre>', d, re.S)
+    assert m, "hover probe did not run"
+    lines = dict(l.split("::", 1) for l in m.group(1).splitlines())
+    assert set(lines) == set(CHARTED)
+    for slot, text in lines.items():
+        assert text.strip(), f"{slot}: empty tooltip"
+        # betas and returns show 2 decimals and q-values 3; raw floats had 4 or more
+        assert not re.search(r"\d\.\d{4,}", text), f"{slot}: unformatted number in tooltip: {text}"
+        assert " pct" not in text, f"{slot}: old percentile wording: {text}"
+        for num, suffix in re.findall(r"\b(\d+)(st|nd|rd|th)\b", text):
+            n = int(num)
+            right = "th" if 11 <= n % 100 <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+            assert suffix == right, f"{slot}: wrong ordinal {num}{suffix}"
+
+
 def test_removed_charts_are_gone():
     html = (SITE / "index.html").read_text()
     for slot in ["placebo", "stability", "rates"]:
