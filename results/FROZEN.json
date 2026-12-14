@@ -29,6 +29,13 @@
         "day14_lagged.csv",
         "day14_updown.csv"
       ]
+    },
+    {
+      "utc": "2026-12-14T02:00:01+00:00",
+      "description": "Step 15 (2026-12-13): rolling hyperscaler-semis basket correlation added for the site (results/decoupling.json). Descriptive exhibit; no prior result changed.",
+      "files_changed_or_added": [
+        "decoupling.json"
+      ]
     }
   ],
   "sha256": {
@@ -65,6 +72,7 @@
     "day8_robustness_H.csv": "425040139fe86448baf130c79061370098283c4abaca8cc488931faf54b781b6",
     "day8_robustness_S.csv": "5fd5f193f763676993d94819b5b348cb4c53c1a71abc1da51cbf434c8d5e20d7",
     "day8_summary.json": "0b75e90f9dd8a80225b589ffe0694dc0bbe02ba7e632c8fef16772da99e5dd78",
+    "decoupling.json": "badd7fcebe20bc9dd390647eb3589c9db81513083a3b4b61772405e97229ed23",
     "placebo_draws_C.csv": "0cb8e5b3b3c03ec91d49a9dde58d33a083b96749fef36ef5cc06322de694a67f",
     "placebo_draws_C_growth_matched.csv": "4bc12878c284c544a216acd45bb0ed03ad88616c81b7ab08835e5f1a1e45732b",
     "placebo_draws_C_with_aapl_tsla.csv": "bb9d30d17ef998e762234003528704443873e6f1eae2ea796e76172730862984",

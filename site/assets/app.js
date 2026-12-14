@@ -6,7 +6,9 @@
 const DATA_URL = "data/site_data.json";
 // Sub-industry drill-downs are in the data but not shown: untested and too small to support findings.
 const PREFIX = { sector: "SEC:", industry_group: "IG:" };
-const DEFAULT_STATE = { view: "H", grouping: "industry_group", window: "126", scen: "raw", hs: "separate", pg: "", rg: "" };
+const DEFAULT_STATE = { view: "H", grouping: "industry_group", window: "126", scen: "raw", hs: "separate", rg: "" };
+const DECOUPLING_URL = "data/decoupling.json";
+let DECOUPLING = null;
 const REPO_URL = "https://github.com/emlangis-26/AI_Trend_Model";
 const VALID = { view: ["H", "S", "C"], grouping: ["sector", "industry_group"], window: ["60", "126", "252"],
                 scen: ["raw", "net"], hs: ["separate", "joint"] };
@@ -41,8 +43,6 @@ function readHash() {
     const v = p.get(k);
     if (v && VALID[k].includes(v)) state[k] = v;
   }
-  const pg = p.get("pg");
-  if (pg && pg.startsWith("IG:")) state.pg = pg;     // checked against the data when charted
   const rg = p.get("rg");
   if (rg && /^((IG|SEC):[^|]+)(\|(IG|SEC):[^|]+){0,2}$|^none$/.test(rg)) state.rg = rg;
 }
@@ -78,7 +78,6 @@ function bindControls() {
 function setState(key, value) {
   if (state[key] === value) return;
   state[key] = value;
-  if (key === "view") state.pg = "";                 // each basket picks its own default placebo group
   if (key === "grouping") state.rg = "";             // rolling picks belong to one grouping level
   syncControls();
   writeHash();
@@ -119,21 +118,24 @@ const SLOTS = {
         tags(r),
       ]));
   },
-  placebo(el) {
-    const p = DATA.placebo[state.view];
-    const groups = Object.keys(p);
-    el.innerHTML = note(`Placebo distributions for ${groups.length} industry groups (placebo runs at industry-group level only).`) + table(
-      ["Group", "Clean draws", "Placebo median", "Actual beta", "Percentile"],
-      groups.map((g) => {
-        const r = DATA.full[state.view].find((x) => x.group === g);
-        const d = p[g].slice().sort((a, b) => a - b);
-        return [esc(label(g)), num(d.length), num(fmt(d[Math.floor(d.length / 2)])), num(fmt(r.beta), signClass(r.beta)), num(r.placebo_pct.toFixed(1))];
-      }));
+  robust(el) {
+    const rows = robustRows(state.view);
+    const cell = (b, q) => num(`${fmt(b)}${q <= 0.1 ? " ✓" : ""}`, signClass(b));
+    el.innerHTML = note("✓ = still passes the false-discovery-rate test (q ≤ 0.10)") + table(
+      ["Group", "All days", "Without 5 biggest AI days", "Without earnings days"],
+      rows.map((r) => [esc(label(r.group)), cell(r.beta_AI, r.q_bh),
+        cell(r.drop_top5_abs_ai_days_beta, r.drop_top5_abs_ai_days_q), cell(r.exclude_earnings_days_beta, r.exclude_earnings_days_q)]));
+  },
+  decoupling(el) {
+    const d = DECOUPLING;
+    const pick = d.dates.map((x, i) => [x, d.corr[i]]).filter((_, i) => i % 21 === 0 || i === d.dates.length - 1);
+    const r2 = (x) => fmt(x).replace("+", "");
+    el.innerHTML = note(`63-day rolling correlation, sampled about monthly. Full prior year ${r2(d.pre_period_corr)}; analysis year ${r2(d.analysis_corr)}; analysis year after controls ${r2(d.analysis_residual_corr)}.`) + table(
+      ["Window ending", "Correlation"], pick.map(([x, c]) => [esc(x), num(r2(c))]));
   },
   scenario(el) {
     const sc = DATA.scenario[state.view];
-    const pre = PREFIX[state.grouping];
-    const groups = Object.entries(sc.groups).filter(([g]) => g.startsWith(pre));
+    const groups = Object.entries(sc.groups).filter(([g]) => g.startsWith("SEC:"));   // sectors only, for readability
     el.innerHTML = note(`${sc.days.length} days · ${sc.days.filter((d) => d.basket_earnings.length).length} are basket earnings reaction days`) + table(
       ["Group", "Avg on 10 up days", "net", "Avg on 10 down days", "net"],
       groups.map(([g, v]) => [esc(label(g)), num(pct(v.avg_up_raw), signClass(v.avg_up_raw)), num(pct(v.avg_up_net)), num(pct(v.avg_down_raw), signClass(v.avg_down_raw)), num(pct(v.avg_down_net))]));
@@ -152,21 +154,6 @@ const SLOTS = {
     el.innerHTML = note(`${groups.length} series × ${n} window end dates (${DATA.rolling.dates[0]} to ${DATA.rolling.dates[n - 1]}), ${state.window}-day window`) + table(
       ["Group", "First window", "Latest window", "Share of windows positive"],
       groups.map((g) => { const b = series[g].beta; const pos = b.filter((x) => x > 0).length / b.length; return [esc(label(g)), num(fmt(b[0])), num(fmt(b[n - 1]), signClass(b[n - 1])), num(Math.round(pos * 100) + "%")]; }));
-  },
-  stability(el) {
-    const rows = stabilityRows(state).slice().reverse();
-    const agree = (x) => Math.round(x * 100) + "%";
-    el.innerHTML = note("Median AI beta across all windows of each length; in brackets, share of windows with the same sign as the full period") + table(
-      ["Group", "60d", "126d", "252d", "Full period"],
-      rows.map(({ r, w }) => [esc(label(r.group)),
-        ...["60", "126", "252"].map((k) => num(`${fmt(w[k].med)} (${agree(w[k].agree)})`, signClass(w[k].med))),
-        num(fmt(r.beta), signClass(r.beta))]));
-  },
-  rates(el) {
-    const rows = rowsFor(state.view, state.grouping);
-    el.innerHTML = note("Rate sensitivity: group excess return per 10 basis-point daily rise in the 10-year yield") + table(
-      ["Group", "AI beta", "Rate sensitivity, % per 10 bp"],
-      rows.map((r) => [esc(label(r.group)), num(fmt(r.beta), signClass(r.beta)), num(fmt(r.rate_beta * 10, 2), signClass(r.rate_beta))]));
   },
   robustness(el) {
     const v = state.view;
@@ -218,10 +205,10 @@ function renderAll() {
       el.innerHTML = "";
       const text = typeof noteFor === "function" ? noteFor(slot, state.view) : "";
       if (text) {
-        // the level a note's figures come from; the placebo chart is always industry groups
-        const level = slot === "scenario" ? "sector" : "industry_group";
-        const off = slot !== "placebo" && state.grouping !== level
-          ? ` <span class="takeaway-level">These figures are at the ${level === "sector" ? "sector" : "industry-group"} level; set Grouping to ${level === "sector" ? "Sectors" : "Industry groups"} to match.</span>`
+        // notes quote industry-group figures; only charts that follow the Grouping control can disagree
+        const followsGrouping = ["ranked", "hs", "rolling"].includes(slot);
+        const off = followsGrouping && state.grouping !== "industry_group"
+          ? ` <span class="takeaway-level">These figures are at the industry-group level; set Grouping to Industry groups to match.</span>`
           : "";
         el.insertAdjacentHTML("beforeend", `<div class="takeaway"><span class="takeaway-label">What it shows</span> ${esc(text)}${off}</div>`);
       }
@@ -255,9 +242,10 @@ async function boot() {
   syncControls();
   bindControls();
   try {
-    const res = await fetch(DATA_URL);
+    const [res, dres] = await Promise.all([fetch(DATA_URL), fetch(DECOUPLING_URL)]);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    DATA = await res.json();
+    if (!dres.ok) throw new Error(`HTTP ${dres.status} (decoupling)`);
+    [DATA, DECOUPLING] = await Promise.all([res.json(), dres.json()]);
   } catch (err) {
     $('[data-bind="headline"]').innerHTML = `<span class="error">Could not load results (${esc(err.message)}).</span>`;
     return;

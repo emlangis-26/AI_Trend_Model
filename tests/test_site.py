@@ -22,12 +22,19 @@ SITE = ROOT / "site"
 CHROME = next((p for p in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                            shutil.which("google-chrome") or "", shutil.which("chromium") or ""]
                if p and Path(p).exists()), None)
-SLOTS = ["ranked", "placebo", "scenario", "hs", "rolling", "stability", "rates", "robustness"]
+SLOTS = ["ranked", "robust", "scenario", "decoupling", "hs", "rolling", "robustness"]
 
 
-def test_site_data_is_the_frozen_file():
-    frozen = json.loads((RESULTS / "FROZEN.json").read_text())["sha256"]["site_data.json"]
-    assert hashlib.sha256((SITE / "data" / "site_data.json").read_bytes()).hexdigest() == frozen
+@pytest.mark.parametrize("name", ["site_data.json", "decoupling.json"])
+def test_site_data_is_the_frozen_file(name):
+    frozen = json.loads((RESULTS / "FROZEN.json").read_text())["sha256"][name]
+    assert hashlib.sha256((SITE / "data" / name).read_bytes()).hexdigest() == frozen
+
+
+def test_removed_charts_are_gone():
+    html = (SITE / "index.html").read_text()
+    for slot in ["placebo", "stability", "rates"]:
+        assert f'data-slot="{slot}"' not in html, slot
 
 
 def test_findings_numbers_match_frozen_data():
@@ -81,7 +88,7 @@ def dom(url: str) -> str:
     return out.stdout
 
 
-CHARTED = ["ranked", "placebo", "scenario", "hs", "rolling", "stability", "rates"]   # all seven charts (Steps 10-11)
+CHARTED = ["ranked", "robust", "scenario", "decoupling", "hs", "rolling"]   # the six charts
 
 
 @pytest.mark.skipif(CHROME is None, reason="Chrome not installed")

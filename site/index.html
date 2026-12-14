@@ -35,7 +35,7 @@
           <li><strong>Model.</strong> A Fama-French six-factor model, covering market, size, value, profitability, investment and momentum, edited in two ways. The market factor is the S&amp;P 500 <em>excluding the basket being tested</em>, so the AI stocks aren't on both sides of the regression. And daily changes in the 10-year Treasury yield are added as a seventh factor.</li>
           <li><strong>AI factor.</strong> Each basket's daily return minus what that model explains: what moves the AI stocks beyond market, style and rates. Each basket gets its own AI factor.</li>
           <li><strong>AI beta.</strong> Each industry group's sensitivity to that AI factor, estimated with the same seven factors.</li>
-          <li><strong>Significance.</strong> A group counts only if its AI beta passes a false-discovery-rate test across all groups, <em>and</em> beats 1,000 placebo baskets of non-AI stocks with similar market beta, momentum, value and volatility.</li>
+          <li><strong>Significance.</strong> A group counts only if its AI beta passes a false-discovery-rate test across all groups, <em>and</em> beats 1,000 placebo baskets of non-AI stocks with similar market beta, momentum, value and volatility. For example, insurance's beta against the combined AI factor is −0.30, while the middle 90% of placebo baskets give insurance betas between −0.15 and +0.15.</li>
         </ol>
       </section>
       <p class="answer"><strong>Short answer:</strong> the hyperscaler AI factor reaches little of the market. Only 2 of 22 industry groups pass, Autos and Tech Hardware, and neither survives dropping the factor's five biggest days. The semis and combined AI factors show a clearer pattern, and most of it survives robustness checks. Tech Hardware rises with both. Financial and defensive groups fall against them: insurance, banks and commercial services against semis; staples retail, pharma, insurance and commercial services against the combined basket.</p>
@@ -87,25 +87,33 @@
       <div class="chart" data-slot="ranked"></div>
     </section>
 
-    <section class="card" id="chart-placebo" data-responds="view">
+    <section class="card" id="chart-robust" data-responds="view">
       <header>
-        <h2>2. Is it AI, or just any large-cap basket?</h2>
-        <p class="dek">Each group's AI beta against 1,000 style-matched placebo baskets. Pick a group to see where it falls.</p>
+        <h2>2. Do the significant links survive without the biggest days?</h2>
+        <p class="dek">Each significant group's AI beta on all days, without the five biggest AI-factor days, and without the basket's earnings days.</p>
       </header>
-      <div class="chart" data-slot="placebo"></div>
+      <div class="chart" data-slot="robust"></div>
     </section>
 
-    <section class="card" id="chart-scenario" data-responds="view grouping">
+    <section class="card" id="chart-scenario" data-responds="view">
       <header>
         <h2>3. What happened on the biggest AI days?</h2>
-        <p class="dek">Group returns on the 10 largest up and 10 largest down days of the AI factor: raw, and net of the standard factors.</p>
+        <p class="dek">Sector returns on the 10 largest up and 10 largest down days of the AI factor: raw, and net of the standard factors.</p>
       </header>
       <div class="chart" data-slot="scenario"></div>
     </section>
 
+    <section class="card" id="chart-decoupling">
+      <header>
+        <h2>4. Did spenders and suppliers move together?</h2>
+        <p class="dek">Rolling 63-day correlation between the hyperscaler and semis baskets' daily returns.</p>
+      </header>
+      <div class="chart" data-slot="decoupling"></div>
+    </section>
+
     <section class="card" id="chart-hs" data-responds="grouping">
       <header>
-        <h2>4. Spenders or suppliers?</h2>
+        <h2>5. Spenders or suppliers?</h2>
         <p class="dek">Each group's loading on the hyperscaler factor against its loading on the semis factor.</p>
       </header>
       <div class="chart" data-slot="hs"></div>
@@ -113,26 +121,10 @@
 
     <section class="card" id="chart-rolling" data-responds="view grouping window">
       <header>
-        <h2>5. Has the link been stable?</h2>
+        <h2>6. Has the link been stable?</h2>
         <p class="dek">Rolling AI beta over the analysis year. Windows overlap, so this shows stability, not independent evidence.</p>
       </header>
       <div class="chart" data-slot="rolling"></div>
-    </section>
-
-    <section class="card" id="chart-stability" data-responds="view grouping">
-      <header>
-        <h2>6. Does the window length matter?</h2>
-        <p class="dek">Median AI beta across every window of each length, next to the full-period estimate.</p>
-      </header>
-      <div class="chart" data-slot="stability"></div>
-    </section>
-
-    <section class="card" id="chart-rates" data-responds="view grouping">
-      <header>
-        <h2>7. Are AI-exposed groups just the rate-sensitive ones?</h2>
-        <p class="dek">Each group's AI beta against its sensitivity to daily moves in the 10-year Treasury yield.</p>
-      </header>
-      <div class="chart" data-slot="rates"></div>
     </section>
 
     <section class="card prose" id="robustness">
