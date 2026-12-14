@@ -73,7 +73,7 @@ function bindControls() {
     });
   }
   for (const card of $$(".card[data-responds]")) {
-    const chips = card.dataset.responds.split(" ").map((c) => `<span>${esc({ view: "AI basket", grouping: "grouping", window: "window" }[c])}</span>`).join("");
+    const chips = card.dataset.responds.split(" ").map((c) => `<span>${esc({ view: "Measure against", grouping: "Break the market into", window: "window" }[c])}</span>`).join("");
     $("header", card).insertAdjacentHTML("beforeend", `<p class="responds">Responds to:${chips}</p>`);
   }
 }
@@ -217,7 +217,7 @@ function renderAll() {
         // notes quote industry-group figures; only charts that follow the Grouping control can disagree
         const followsGrouping = ["ranked", "hs", "rolling"].includes(slot);
         const off = followsGrouping && state.grouping !== "industry_group"
-          ? ` <span class="takeaway-level">These figures are at the industry-group level; set Grouping to Industry groups to match.</span>`
+          ? ` <span class="takeaway-level">These figures are at the industry-group level; set "Break the market into" to Industry groups to match.</span>`
           : "";
         el.insertAdjacentHTML("beforeend", `<div class="takeaway"><span class="takeaway-label">What it shows</span> ${esc(text)}${off}</div>`);
       }
